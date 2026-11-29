@@ -1,7 +1,11 @@
 import { VacancyInputSchema } from "@matchflow/shared";
 import { z } from "zod";
 import { analyzeAndStore, getServices } from "@/lib/services";
-import { handleError, json, parseBody, preflight, validationError } from "@/lib/http";
+import { apiError, handleError, json, parseBody, preflight, validationError } from "@/lib/http";
+import { clientKey, createRateLimiter } from "@/lib/rate-limit";
+
+/** Only LLM-backed analyses cost money; the offline demo analyzer is not limited. */
+const llmLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 60 * 1000 });
 
 const ListQuerySchema = z.object({
   profileId: z.uuid(),
@@ -23,6 +27,15 @@ export async function POST(req: Request) {
   const body = await parseBody(req, VacancyInputSchema);
   if (!body.ok) return body.response;
   try {
+    const { analyzer } = await getServices();
+    if (analyzer.mode === "llm") {
+      const limit = llmLimiter.check(clientKey(req));
+      if (!limit.ok) {
+        const res = apiError(429, "rate_limited", `Too many analyses, retry in ${limit.retryAfterSec}s`);
+        res.headers.set("retry-after", String(limit.retryAfterSec));
+        return res;
+      }
+    }
     return json({ data: await analyzeAndStore(body.data) }, 201);
   } catch (error) {
     return handleError(error);
