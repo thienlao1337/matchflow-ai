@@ -4,15 +4,15 @@ import {
   type AnalysisResult,
   type CoverLetter,
   type MatchAnalysis,
+  type VacancyInput,
   type VacancyRequirements,
 } from "@matchflow/shared";
 import { generateText, stepCountIs, tool, type LanguageModel } from "ai";
 import { z } from "zod";
 import { generateCoverLetter } from "./cover-letter";
-import { ProfileNotFoundError, type PipelineDeps } from "./pipeline";
+import { notifyHighMatch, ProfileNotFoundError, type PipelineDeps } from "./pipeline";
 import { EXTRACTION_SYSTEM_PROMPT } from "./prompts";
 import { scoreMatch } from "./scoring";
-import { sendHighMatchWebhook } from "./webhook";
 
 const AGENT_SYSTEM_PROMPT = `You are MatchFlow, a job-application assistant.
 Given a job posting and a candidate profile id, work through these tools:
@@ -40,7 +40,7 @@ export type AgentDeps = Omit<PipelineDeps, "analyzer"> & { model: LanguageModel 
 
 export async function runMatchAgent(
   deps: AgentDeps,
-  input: { profileId: string; text: string; sourceUrl?: string },
+  input: VacancyInput,
 ): Promise<AgentRun> {
   const state: {
     requirements?: VacancyRequirements;
@@ -97,18 +97,12 @@ export async function runMatchAgent(
         if (!requirements || !analysis) return { sent: false, reason: "not scored yet" };
         if (analysis.matchScore < HIGH_MATCH_THRESHOLD) return { sent: false, reason: "score too low" };
         if (!deps.webhookUrl) return { sent: false, reason: "no webhook configured" };
-        state.webhookSent = await sendHighMatchWebhook(
-          {
-            event: "match.high",
-            profileId: profile.id,
-            vacancyTitle: requirements.title,
-            company: requirements.company,
-            matchScore: analysis.matchScore,
-            ...(input.sourceUrl ? { sourceUrl: input.sourceUrl } : {}),
-            sentAt: (deps.now?.() ?? new Date()).toISOString(),
-          },
-          { url: deps.webhookUrl, ...(deps.fetch ? { fetch: deps.fetch } : {}) },
-        );
+        state.webhookSent = await notifyHighMatch(deps, {
+          profile,
+          requirements,
+          analysis,
+          sourceUrl: input.sourceUrl,
+        });
         return { sent: state.webhookSent };
       },
     }),

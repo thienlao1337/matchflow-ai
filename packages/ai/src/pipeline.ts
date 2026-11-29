@@ -2,7 +2,9 @@ import {
   HIGH_MATCH_THRESHOLD,
   type AnalysisResult,
   type CandidateProfile,
+  type MatchAnalysis,
   type VacancyInput,
+  type VacancyRequirements,
 } from "@matchflow/shared";
 import type { Analyzer } from "./analyzer";
 import { scoreMatch } from "./scoring";
@@ -21,6 +23,36 @@ export class ProfileNotFoundError extends Error {
     super(`Candidate profile ${id} not found`);
     this.name = "ProfileNotFoundError";
   }
+}
+
+export type NotifyDeps = Pick<PipelineDeps, "webhookUrl" | "fetch" | "now">;
+
+/**
+ * Builds the webhook payload in one place for both the pipeline and the agent.
+ * Returns false without a configured URL; never throws (see sendHighMatchWebhook).
+ */
+export async function notifyHighMatch(
+  deps: NotifyDeps,
+  match: {
+    profile: CandidateProfile;
+    requirements: VacancyRequirements;
+    analysis: MatchAnalysis;
+    sourceUrl: string | undefined;
+  },
+): Promise<boolean> {
+  if (!deps.webhookUrl) return false;
+  return sendHighMatchWebhook(
+    {
+      event: "match.high",
+      profileId: match.profile.id,
+      vacancyTitle: match.requirements.title,
+      company: match.requirements.company,
+      matchScore: match.analysis.matchScore,
+      ...(match.sourceUrl ? { sourceUrl: match.sourceUrl } : {}),
+      sentAt: (deps.now?.() ?? new Date()).toISOString(),
+    },
+    { url: deps.webhookUrl, ...(deps.fetch ? { fetch: deps.fetch } : {}) },
+  );
 }
 
 /**
@@ -44,21 +76,10 @@ export async function runMatchPipeline(
       ? null
       : await deps.analyzer.writeLetter(profile, requirements, analysis);
 
-  let webhookSent = false;
-  if (deps.webhookUrl && analysis.matchScore >= HIGH_MATCH_THRESHOLD) {
-    webhookSent = await sendHighMatchWebhook(
-      {
-        event: "match.high",
-        profileId: profile.id,
-        vacancyTitle: requirements.title,
-        company: requirements.company,
-        matchScore: analysis.matchScore,
-        ...(input.sourceUrl ? { sourceUrl: input.sourceUrl } : {}),
-        sentAt: (deps.now?.() ?? new Date()).toISOString(),
-      },
-      { url: deps.webhookUrl, ...(deps.fetch ? { fetch: deps.fetch } : {}) },
-    );
-  }
+  const webhookSent =
+    analysis.matchScore >= HIGH_MATCH_THRESHOLD
+      ? await notifyHighMatch(deps, { profile, requirements, analysis, sourceUrl: input.sourceUrl })
+      : false;
 
   return { requirements, analysis, coverLetter, webhookSent };
 }
