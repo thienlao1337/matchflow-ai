@@ -9,8 +9,14 @@ Rules:
 - redFlags: concrete warning signs only (unpaid trial days, 10 years in a 3-year-old technology, "Familie" culture with no benefits, vague responsibilities). Empty list if none.`;
 
 export const COVER_LETTER_SYSTEM_PROMPT = `Du schreibst ein deutsches Anschreiben für eine Bewerbung.
-- Formelle Anrede mit "Sie", sachlich und konkret, 180–280 Wörter.
+- Sachlich und konkret, 180–280 Wörter, Ich-Perspektive des Kandidaten.
 - Beziehe dich auf 2–3 übereinstimmende Fähigkeiten und belege sie mit dem Profil des Kandidaten.
 - Fehlende Fähigkeiten nicht verschweigen, aber kurz und positiv als Lernbereitschaft formulieren.
 - Keine erfundenen Arbeitgeber, Abschlüsse oder Zahlen – nur Fakten aus dem Profil.
-- Ohne Briefkopf, ohne Datum; beginne mit "Sehr geehrte Damen und Herren," falls kein Ansprechpartner bekannt ist.`;
+- Ohne Briefkopf, ohne Datum.
+- Firmennamen im Akkusativ korrekt einbinden ("wie ich die Beispiel GmbH unterstützen kann").`;
+
+export const LETTER_STYLE_PROMPT = {
+  sie: 'Stil: klassisch. Durchgehend "Sie". Anrede "Sehr geehrte Damen und Herren," wenn kein Ansprechpartner bekannt ist; Gruß "Mit freundlichen Grüßen".',
+  du: 'Stil: modern (Start-up/Agentur). Durchgehend "du"/"ihr", locker aber professionell. Anrede "Hallo <Firma>-Team,"; Gruß "Viele Grüße".',
+} as const;

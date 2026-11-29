@@ -44,4 +44,14 @@ describe("createMemoryStore", () => {
     expect(await store.getAnalysis(first.vacancyId)).toEqual(first);
     expect(await store.listAnalyses("00000000-0000-4000-8000-00000000ffff")).toEqual([]);
   });
+
+  it("starts analyses in review and updates their status", async () => {
+    const store = createMemoryStore({ profiles: [DEMO_PROFILE] });
+    const saved = await store.saveAnalysis({ profileId: DEMO_PROFILE.id, text: "x".repeat(60) }, result);
+    expect(saved.status).toBe("to_review");
+    expect((await store.updateStatus(saved.vacancyId, "applied"))?.status).toBe("applied");
+    expect((await store.listAnalyses(DEMO_PROFILE.id))[0]?.status).toBe("applied");
+    expect((await store.listStoredAnalyses(DEMO_PROFILE.id))[0]?.status).toBe("applied");
+    expect(await store.updateStatus("00000000-0000-4000-8000-00000000ffff", "applied")).toBeNull();
+  });
 });

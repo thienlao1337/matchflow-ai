@@ -1,5 +1,4 @@
 import type {
-  CoverLetter,
   LanguageSkill,
   LanguageLevel,
   RemotePolicy,
@@ -8,6 +7,9 @@ import type {
   VacancyRequirements,
 } from "@matchflow/shared";
 import type { Analyzer } from "./analyzer";
+import { writeCoverLetterOffline } from "./offline-letter";
+
+export { writeCoverLetterOffline };
 
 /**
  * Rule-based analyzer for demo mode: no API key, no network, deterministic.
@@ -21,6 +23,7 @@ const KNOWN_SKILLS: readonly string[] = [
   "Redis", "Docker", "Kubernetes", "Terraform", "AWS", "Azure", "Google Cloud", "Python", "Java",
   "Spring Boot", "Kotlin", "Swift", "Go", "Rust", "PHP", "Laravel", "C#", ".NET", "Kafka", "n8n",
   "LLMs", "Figma", "CI/CD", "Git", "Playwright", "Jest", "Vitest", "Automatisierte Tests",
+  "SAP S/4HANA", "ABAP", "SAP Fiori", "Oracle",
 ];
 
 /** Patterns for skills whose plain name is ambiguous inside running text. */
@@ -34,6 +37,7 @@ const SKILL_PATTERNS: Readonly<Record<string, RegExp>> = {
   "CI/CD": /\bci\s*\/\s*cd\b/i,
   "C#": /\bc#/i,
   ".NET": /\.net\b/i,
+  "SAP S/4HANA": /\bs\/?4\s?hana\b/i,
 };
 
 const NICE_MARKERS = /von vorteil|wünschenswert|nice to have|idealerweise|ein plus|is a plus|optional/i;
@@ -189,40 +193,11 @@ export function extractRequirementsOffline(text: string): VacancyRequirements {
   };
 }
 
-export function writeCoverLetterOffline(
-  profile: { fullName: string; yearsOfExperience: number; about: string },
-  vacancy: VacancyRequirements,
-  analysis: { matchedSkills: string[]; missingSkills: string[] },
-): CoverLetter {
-  const top = analysis.matchedSkills.slice(0, 3);
-  const skills =
-    top.length > 1 ? `${top.slice(0, -1).join(", ")} und ${top.at(-1) ?? ""}` : (top[0] ?? "moderner Webentwicklung");
-  const gap = analysis.missingSkills[0];
-  const company = vacancy.company === "unknown" ? "Ihrem Unternehmen" : `der ${vacancy.company}`;
-  const body = [
-    "Sehr geehrte Damen und Herren,",
-    "",
-    `mit großem Interesse habe ich Ihre Ausschreibung als ${vacancy.title} gelesen. Nach ${profile.yearsOfExperience} Jahren in der Softwareentwicklung bringe ich fundierte Erfahrung mit ${skills} mit – genau die Schwerpunkte, die Sie in Ihrer Anzeige nennen.`,
-    "",
-    profile.about,
-    "",
-    gap
-      ? `Mit ${gap} habe ich bisher weniger gearbeitet; ich arbeite mich jedoch erfahrungsgemäß schnell in neue Technologien ein und würde diese Lücke in den ersten Wochen gezielt schließen.`
-      : "Ihre Anforderungen decken sich in allen Kernpunkten mit meinem Profil, sodass ich vom ersten Tag an produktiv beitragen kann.",
-    "",
-    `Gerne überzeuge ich Sie in einem persönlichen Gespräch davon, wie ich ${company} unterstützen kann.`,
-    "",
-    "Mit freundlichen Grüßen",
-    profile.fullName,
-  ].join("\n");
-  return { language: "de", subject: `Bewerbung als ${vacancy.title}`, body };
-}
-
 export function createOfflineAnalyzer(): Analyzer {
   return {
     mode: "offline",
     extract: async (text) => extractRequirementsOffline(text),
-    writeLetter: async (profile, vacancy, analysis) =>
-      writeCoverLetterOffline(profile, vacancy, analysis),
+    writeLetter: async (profile, vacancy, analysis, style) =>
+      writeCoverLetterOffline(profile, vacancy, analysis, style),
   };
 }

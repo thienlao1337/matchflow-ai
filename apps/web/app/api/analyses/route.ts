@@ -36,7 +36,8 @@ export async function POST(req: Request) {
         return res;
       }
     }
-    return json({ data: await analyzeAndStore(body.data) }, 201);
+    const { stored, trace } = await analyzeAndStore(body.data);
+    return json({ data: stored, trace }, 201);
   } catch (error) {
     return handleError(error);
   }

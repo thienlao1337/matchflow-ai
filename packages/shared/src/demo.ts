@@ -29,7 +29,7 @@ export const DEMO_PROFILE: CandidateProfile = {
   remotePreference: "hybrid",
   desiredSalary: { min: 60000, max: 72000, currency: "EUR" },
   about:
-    "Entwickelt seit vier Jahren Web- und Mobile-Produkte mit React, Expo und Next.js; zuletzt KI-Funktionen mit LLM-APIs und strukturierten Ausgaben.",
+    "Ich entwickle seit vier Jahren Web- und Mobile-Produkte mit React, Expo und Next.js und habe zuletzt KI-Funktionen mit LLM-APIs und strukturierten Ausgaben umgesetzt.",
 };
 
 export interface DemoVacancy {
@@ -65,3 +65,36 @@ Wünschenswert: AWS, Terraform.
 Verhandlungssichere Deutschkenntnisse (C1) erforderlich.`,
   },
 ];
+
+export type PresetId = "ideal" | "redFlags" | "mismatch";
+
+/** Quick-fill texts for the "New analysis" form: one per typical outcome. */
+export const VACANCY_PRESETS: Readonly<Record<PresetId, DemoVacancy>> = {
+  ideal: {
+    sourceUrl: "https://jobs.example.com/ai-product-engineer",
+    text: `AI Product Engineer TypeScript (m/w/d) – KI-Software GmbH, Berlin (hybrid)
+Wir bauen KI-Assistenten für Personalabteilungen und suchen Verstärkung für unser Produktteam.
+Deine Aufgaben: Du entwickelst neue Funktionen mit LLMs, Next.js und React und bringst sie gemeinsam mit Design und Produkt in Produktion.
+Dein Profil: Mehrjährige Erfahrung mit TypeScript, React und Node.js sowie praktische Erfahrung mit LLMs.
+Von Vorteil: PostgreSQL, Expo und Tailwind CSS.
+Gute Deutschkenntnisse (B2) und gute Englischkenntnisse.
+Gehalt: 62.000 – 75.000 € p.a., 30 Urlaubstage, Weiterbildungsbudget.`,
+  },
+  redFlags: {
+    sourceUrl: "https://jobs.example.com/rockstar-fullstack",
+    text: `Rockstar Fullstack Developer (m/w/d) – Growth Startup, München (vor Ort)
+Bei uns sind wir wie eine Familie und geben jeden Tag 120 %.
+Anforderungen: React, Node.js und TypeScript sowie mindestens 10 Jahre Erfahrung mit Next.js.
+Überstunden sind in der heißen Phase selbstverständlich.
+Vor dem Vertragsangebot erwartet dich ein unbezahlter Probetag.
+Deutsch fließend.`,
+  },
+  mismatch: {
+    sourceUrl: "https://jobs.example.com/sap-java-consultant",
+    text: `SAP Entwickler ABAP / Java (m/w/d) – IT-Beratung, Stuttgart (vor Ort)
+Du betreust SAP-Einführungen bei Industriekunden und entwickelst Erweiterungen in ABAP und Java.
+Anforderungen: SAP S/4HANA, ABAP, Java, Spring Boot und Oracle-Datenbanken, mindestens 5 Jahre Berufserfahrung.
+Wünschenswert: SAP Fiori, Kubernetes.
+Verhandlungssichere Deutschkenntnisse (C1) erforderlich, Reisebereitschaft 50 %.`,
+  },
+};

@@ -1,0 +1,2 @@
+CREATE TYPE "public"."analysis_status" AS ENUM('to_review', 'shortlisted', 'applied', 'skipped');--> statement-breakpoint
+ALTER TABLE "analyses" ADD COLUMN "status" "analysis_status" DEFAULT 'to_review' NOT NULL;

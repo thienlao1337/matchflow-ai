@@ -1,4 +1,4 @@
-export * from "./scoring";
+export { SCORE_WEIGHTS, explainScore, recommend, scoreMatch } from "@matchflow/shared";
 export * from "./extract";
 export * from "./cover-letter";
 export * from "./webhook";

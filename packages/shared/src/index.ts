@@ -4,3 +4,6 @@ export * from "./skills";
 export * from "./store";
 export * from "./demo";
 export * from "./presentation";
+export * from "./scoring";
+export * from "./webhook";
+export * from "./vocabulary";

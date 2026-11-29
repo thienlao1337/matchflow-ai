@@ -9,11 +9,12 @@ import { createDb, createRepository } from "@matchflow/db";
 import { createMemoryStore } from "@matchflow/db/memory";
 import {
   DEMO_PROFILE,
-  DEMO_VACANCIES,
   type AnalysisStore,
+  type PipelineTrace,
   type StoredAnalysis,
   type VacancyInput,
 } from "@matchflow/shared";
+import { buildDemoAnalyses } from "./demo-seed";
 import { readEnv, type Env } from "./env";
 
 export interface Services {
@@ -23,15 +24,8 @@ export interface Services {
   webhookUrl: string | undefined;
 }
 
-async function seedMemoryStore(store: AnalysisStore, analyzer: Analyzer): Promise<void> {
-  for (const vacancy of DEMO_VACANCIES) {
-    const input: VacancyInput = { profileId: DEMO_PROFILE.id, ...vacancy };
-    const result = await runMatchPipeline(
-      { analyzer, loadProfile: (id) => store.getProfile(id) },
-      input,
-    );
-    await store.saveAnalysis(input, result);
-  }
+async function seedMemoryStore(store: AnalysisStore): Promise<void> {
+  for (const { input, result } of await buildDemoAnalyses()) await store.saveAnalysis(input, result);
 }
 
 export async function createServices(env: Env): Promise<Services> {
@@ -45,8 +39,8 @@ export async function createServices(env: Env): Promise<Services> {
     };
   }
   const store = createMemoryStore({ profiles: [DEMO_PROFILE] });
-  // Seed with the offline analyzer: fast, free and deterministic.
-  await seedMemoryStore(store, createOfflineAnalyzer());
+  // Same seed as the mobile snapshot (lib/demo-seed.ts): fast, free and deterministic.
+  await seedMemoryStore(store);
   return { store, analyzer, storage: "memory", webhookUrl: env.MATCH_WEBHOOK_URL };
 }
 
@@ -60,14 +54,14 @@ export function getServices(): Promise<Services> {
   return globalForServices.__matchflowServices;
 }
 
-/** Use case shared by the REST API and the server action. */
-export async function analyzeAndStore(input: VacancyInput): Promise<StoredAnalysis> {
+/** Use case behind POST /api/analyses: run the pipeline, persist, return the trace. */
+export async function analyzeAndStore(input: VacancyInput): Promise<{ stored: StoredAnalysis; trace: PipelineTrace }> {
   const { store, analyzer, webhookUrl } = await getServices();
-  const result = await runMatchPipeline(
+  const { result, trace } = await runMatchPipeline(
     { analyzer, loadProfile: (id) => store.getProfile(id), ...(webhookUrl ? { webhookUrl } : {}) },
     input,
   );
-  return store.saveAnalysis(input, result);
+  return { stored: await store.saveAnalysis(input, result), trace };
 }
 
 /** Profile shown in the dashboard: explicit id, else the first stored profile. */

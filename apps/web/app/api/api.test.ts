@@ -3,11 +3,16 @@ import {
   ApiErrorSchema,
   DEMO_PROFILE,
   DEMO_VACANCIES,
+  CoverLetterSchema,
+  CreatedAnalysisResponseSchema,
   StoredAnalysisSchema,
+  VACANCY_PRESETS,
 } from "@matchflow/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import * as letterRoute from "./analyses/[id]/letter/route";
 import * as analysisById from "./analyses/[id]/route";
+import * as webhookTest from "./analyses/[id]/webhook-test/route";
 import * as analyses from "./analyses/route";
 import * as health from "./health/route";
 import * as profiles from "./profiles/route";
@@ -44,7 +49,9 @@ describe("API in demo mode", () => {
     if (!vacancy) throw new Error("fixture");
     const res = await analyses.POST(post({ profileId: DEMO_PROFILE.id, ...vacancy }));
     expect(res.status).toBe(201);
-    const { data } = z.object({ data: StoredAnalysisSchema }).parse(await res.json());
+    const { data, trace } = CreatedAnalysisResponseSchema.parse(await res.json());
+    expect(trace.map((t) => t.step)).toEqual(["extract", "redFlags", "score", "letter"]);
+    expect(data.status).toBe("to_review");
     expect(data.analysis.recommendation).toBe("apply");
     expect(data.coverLetter?.body).toContain("Sehr geehrte");
 
@@ -85,5 +92,48 @@ describe("API in demo mode", () => {
     );
     expect(res.status).toBe(201);
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  describe("per-analysis actions", () => {
+    async function create(text: string) {
+      const res = await analyses.POST(post({ profileId: DEMO_PROFILE.id, text }));
+      return CreatedAnalysisResponseSchema.parse(await res.json()).data;
+    }
+
+    it("moves an analysis between board columns", async () => {
+      const created = await create(VACANCY_PRESETS.ideal.text);
+      const patch = (body: unknown) =>
+        analysisById.PATCH(
+          new Request("http://test", { method: "PATCH", body: JSON.stringify(body) }),
+          params(created.vacancyId),
+        );
+      const res = await patch({ status: "applied" });
+      expect(StoredAnalysisSchema.parse((await res.json()).data).status).toBe("applied");
+      expect((await patch({ status: "archived" })).status).toBe(422);
+    });
+
+    it("writes the letter in du style on demand and keeps sie as stored", async () => {
+      const created = await create(VACANCY_PRESETS.ideal.text);
+      const get = async (style: string) =>
+        letterRoute.GET(new Request(`http://test?style=${style}`), params(created.vacancyId));
+      const du = CoverLetterSchema.parse((await (await get("du")).json()).data);
+      expect(du.style).toBe("du");
+      expect(du.body).toMatch(/^Hallo /);
+      const sie = CoverLetterSchema.parse((await (await get("sie")).json()).data);
+      expect(sie).toEqual(created.coverLetter);
+    });
+
+    it("dry-runs the webhook without a configured URL", async () => {
+      const created = await create(VACANCY_PRESETS.ideal.text);
+      const res = await webhookTest.POST(new Request("http://test", { method: "POST" }), params(created.vacancyId));
+      const body = await res.json();
+      expect(body.data).toMatchObject({ mode: "dry_run", delivered: false, payload: { event: "match.high" } });
+    });
+
+    it("refuses the webhook below the threshold", async () => {
+      const created = await create(VACANCY_PRESETS.mismatch.text);
+      const res = await webhookTest.POST(new Request("http://test", { method: "POST" }), params(created.vacancyId));
+      expect(res.status).toBe(409);
+    });
   });
 });

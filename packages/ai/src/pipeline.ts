@@ -1,13 +1,17 @@
 import {
   HIGH_MATCH_THRESHOLD,
+  buildHighMatchPayload,
+  scoreMatch,
+  uniqueSkills,
   type AnalysisResult,
   type CandidateProfile,
   type MatchAnalysis,
+  type PipelineStep,
+  type PipelineTrace,
   type VacancyInput,
   type VacancyRequirements,
 } from "@matchflow/shared";
 import type { Analyzer } from "./analyzer";
-import { scoreMatch } from "./scoring";
 import { sendHighMatchWebhook, type FetchLike } from "./webhook";
 
 export interface PipelineDeps {
@@ -28,8 +32,8 @@ export class ProfileNotFoundError extends Error {
 export type NotifyDeps = Pick<PipelineDeps, "webhookUrl" | "fetch" | "now">;
 
 /**
- * Builds the webhook payload in one place for both the pipeline and the agent.
- * Returns false without a configured URL; never throws (see sendHighMatchWebhook).
+ * Sends the high-match webhook. Returns false without a configured URL;
+ * never throws (see sendHighMatchWebhook).
  */
 export async function notifyHighMatch(
   deps: NotifyDeps,
@@ -41,45 +45,65 @@ export async function notifyHighMatch(
   },
 ): Promise<boolean> {
   if (!deps.webhookUrl) return false;
-  return sendHighMatchWebhook(
-    {
-      event: "match.high",
-      profileId: match.profile.id,
-      vacancyTitle: match.requirements.title,
-      company: match.requirements.company,
-      matchScore: match.analysis.matchScore,
-      ...(match.sourceUrl ? { sourceUrl: match.sourceUrl } : {}),
-      sentAt: (deps.now?.() ?? new Date()).toISOString(),
+  return sendHighMatchWebhook(buildHighMatchPayload({ ...match, sentAt: deps.now?.() ?? new Date() }), {
+    url: deps.webhookUrl,
+    ...(deps.fetch ? { fetch: deps.fetch } : {}),
+  });
+}
+
+export interface PipelineRun {
+  result: AnalysisResult;
+  /** Real wall-clock time per step, shown in the "New analysis" trace. */
+  trace: PipelineTrace;
+}
+
+/** Records how long each pipeline step takes. */
+function createTracer() {
+  const trace: PipelineTrace = [];
+  return {
+    trace,
+    async step<T>(step: PipelineStep, run: () => Promise<T> | T): Promise<T> {
+      const started = performance.now();
+      const value = await run();
+      trace.push({ step, ms: Math.round((performance.now() - started) * 10) / 10, skipped: false });
+      return value;
     },
-    { url: deps.webhookUrl, ...(deps.fetch ? { fetch: deps.fetch } : {}) },
-  );
+    skip(step: PipelineStep) {
+      trace.push({ step, ms: 0, skipped: true });
+    },
+  };
 }
 
 /**
- * Code-orchestrated workflow: extract → score → (letter) → (webhook).
+ * Code-orchestrated workflow: extract → red-flag check → score → (letter + webhook).
  * This is the default path for the REST API: predictable cost and latency.
  * See agent.ts for the model-driven tool-calling variant.
  */
-export async function runMatchPipeline(
-  deps: PipelineDeps,
-  input: VacancyInput,
-): Promise<AnalysisResult> {
-  const [profile, requirements] = await Promise.all([
-    deps.loadProfile(input.profileId),
-    deps.analyzer.extract(input.text),
-  ]);
+export async function runMatchPipeline(deps: PipelineDeps, input: VacancyInput): Promise<PipelineRun> {
+  const tracer = createTracer();
+  const [profile, extracted] = await tracer.step("extract", () =>
+    Promise.all([deps.loadProfile(input.profileId), deps.analyzer.extract(input.text)]),
+  );
   if (!profile) throw new ProfileNotFoundError(input.profileId);
 
-  const analysis = scoreMatch(profile, requirements);
-  const coverLetter =
-    analysis.recommendation === "skip"
-      ? null
-      : await deps.analyzer.writeLetter(profile, requirements, analysis);
+  // Deduplicated flags feed the penalty; kept as its own step so the trace shows it.
+  const requirements = await tracer.step("redFlags", () => ({
+    ...extracted,
+    redFlags: uniqueSkills(extracted.redFlags),
+  }));
+  const analysis = await tracer.step("score", () => scoreMatch(profile, requirements));
 
-  const webhookSent =
-    analysis.matchScore >= HIGH_MATCH_THRESHOLD
-      ? await notifyHighMatch(deps, { profile, requirements, analysis, sourceUrl: input.sourceUrl })
-      : false;
+  if (analysis.recommendation === "skip") {
+    tracer.skip("letter");
+    return { result: { requirements, analysis, coverLetter: null, webhookSent: false }, trace: tracer.trace };
+  }
 
-  return { requirements, analysis, coverLetter, webhookSent };
+  const { coverLetter, webhookSent } = await tracer.step("letter", async () => ({
+    coverLetter: await deps.analyzer.writeLetter(profile, requirements, analysis, "sie"),
+    webhookSent:
+      analysis.matchScore >= HIGH_MATCH_THRESHOLD
+        ? await notifyHighMatch(deps, { profile, requirements, analysis, sourceUrl: input.sourceUrl })
+        : false,
+  }));
+  return { result: { requirements, analysis, coverLetter, webhookSent }, trace: tracer.trace };
 }

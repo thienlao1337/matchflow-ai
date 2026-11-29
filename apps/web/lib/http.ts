@@ -5,7 +5,7 @@ import { z } from "zod";
 /** The mobile app (and Expo Web preview) calls the API cross-origin. */
 export const CORS_HEADERS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET,POST,OPTIONS",
+  "access-control-allow-methods": "GET,POST,PATCH,OPTIONS",
   "access-control-allow-headers": "content-type",
 } as const;
 

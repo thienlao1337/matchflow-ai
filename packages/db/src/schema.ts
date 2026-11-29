@@ -22,6 +22,7 @@ import {
 export const seniorityEnum = pgEnum("seniority", ["intern", "junior", "mid", "senior", "lead"]);
 export const remotePolicyEnum = pgEnum("remote_policy", ["onsite", "hybrid", "remote", "unknown"]);
 export const recommendationEnum = pgEnum("recommendation", ["apply", "consider", "skip"]);
+export const analysisStatusEnum = pgEnum("analysis_status", ["to_review", "shortlisted", "applied", "skipped"]);
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -77,6 +78,7 @@ export const analyses = pgTable(
     redFlags: text("red_flags").array().notNull(),
     salaryEstimate: text("salary_estimate").notNull(),
     recommendation: recommendationEnum("recommendation").notNull(),
+    status: analysisStatusEnum("status").notNull().default("to_review"),
     coverLetter: jsonb("cover_letter").$type<CoverLetter>(),
     webhookSentAt: timestamp("webhook_sent_at", { withTimezone: true }),
     ...timestamps,

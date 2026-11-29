@@ -10,12 +10,6 @@ export function scoreTone(score: number): Tone {
   return "bad";
 }
 
-export const RECOMMENDATION_LABEL: Record<Recommendation, string> = {
-  apply: "Apply",
-  consider: "Consider",
-  skip: "Skip",
-};
-
 export const RECOMMENDATION_TONE: Record<Recommendation, Tone> = {
   apply: "good",
   consider: "warn",

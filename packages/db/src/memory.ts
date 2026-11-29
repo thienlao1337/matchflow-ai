@@ -25,6 +25,7 @@ export function createMemoryStore(seed: { profiles?: CandidateProfile[] } = {}):
     async saveAnalysis(input, result) {
       const stored: StoredAnalysis = {
         ...result,
+        status: "to_review",
         vacancyId: crypto.randomUUID(),
         profileId: input.profileId,
         sourceUrl: input.sourceUrl ?? null,
@@ -40,8 +41,21 @@ export function createMemoryStore(seed: { profiles?: CandidateProfile[] } = {}):
         .slice(0, limit)
         .map(toListItem);
     },
+    async listStoredAnalyses(profileId, limit = 50) {
+      return [...analyses.values()]
+        .filter((a) => a.profileId === profileId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, limit);
+    },
     async getAnalysis(vacancyId) {
       return analyses.get(vacancyId) ?? null;
+    },
+    async updateStatus(vacancyId, status) {
+      const current = analyses.get(vacancyId);
+      if (!current) return null;
+      const updated = { ...current, status };
+      analyses.set(vacancyId, updated);
+      return updated;
     },
   };
 }

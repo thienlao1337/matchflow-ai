@@ -115,10 +115,15 @@ export const MatchAnalysisSchema = z.object({
 });
 export type MatchAnalysis = z.infer<typeof MatchAnalysisSchema>;
 
+/** "sie": classic formal letter. "du": modern tone common at start-ups and agencies. */
+export const LetterStyleSchema = z.enum(["sie", "du"]);
+export type LetterStyle = z.infer<typeof LetterStyleSchema>;
+
 export const CoverLetterSchema = z.object({
   language: z.literal("de"),
+  style: LetterStyleSchema.default("sie"),
   subject: z.string().describe("Betreffzeile, e.g. 'Bewerbung als Frontend Developer (m/w/d)'"),
-  body: z.string().describe("Full Anschreiben body in German, formal 'Sie', 180-280 words"),
+  body: z.string().describe("Full Anschreiben body in German, 180-280 words, in the requested form of address"),
 });
 export type CoverLetter = z.infer<typeof CoverLetterSchema>;
 
@@ -149,7 +154,15 @@ export type HighMatchWebhookPayload = z.infer<typeof HighMatchWebhookPayloadSche
 // Persisted views (JSON-safe: dates are ISO strings, so web and mobile share them)
 // ---------------------------------------------------------------------------
 
+/** Where the vacancy sits in the user's application pipeline (board columns). */
+export const AnalysisStatusSchema = z.enum(["to_review", "shortlisted", "applied", "skipped"]);
+export type AnalysisStatus = z.infer<typeof AnalysisStatusSchema>;
+export const ANALYSIS_STATUSES = AnalysisStatusSchema.options;
+
+export const UpdateAnalysisStatusSchema = z.object({ status: AnalysisStatusSchema });
+
 export const StoredAnalysisSchema = AnalysisResultSchema.extend({
+  status: AnalysisStatusSchema,
   vacancyId: z.uuid(),
   profileId: z.uuid(),
   sourceUrl: z.string().nullable(),
@@ -165,6 +178,7 @@ export const AnalysisListItemSchema = z.object({
   sourceUrl: z.string().nullable(),
   matchScore: z.number().int().min(0).max(100),
   recommendation: RecommendationSchema,
+  status: AnalysisStatusSchema,
   matchedSkills: z.array(z.string()),
   missingSkills: z.array(z.string()),
   createdAt: z.iso.datetime(),
@@ -179,3 +193,20 @@ export const ApiErrorSchema = z.object({
   }),
 });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+// ---------------------------------------------------------------------------
+// Pipeline trace (real per-step timings returned by POST /api/analyses)
+// ---------------------------------------------------------------------------
+
+export const PipelineStepSchema = z.enum(["extract", "redFlags", "score", "letter"]);
+export type PipelineStep = z.infer<typeof PipelineStepSchema>;
+
+export const PipelineTraceSchema = z.array(
+  z.object({ step: PipelineStepSchema, ms: z.number().nonnegative(), skipped: z.boolean() }),
+);
+export type PipelineTrace = z.infer<typeof PipelineTraceSchema>;
+
+export const CreatedAnalysisResponseSchema = z.object({
+  data: StoredAnalysisSchema,
+  trace: PipelineTraceSchema,
+});

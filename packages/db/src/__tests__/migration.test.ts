@@ -37,5 +37,7 @@ describe("SQL migrations", () => {
     await expect(insertAnalysis(101)).rejects.toThrow(/analyses_score_range/);
     await insertAnalysis(90);
     await expect(insertAnalysis(80)).rejects.toThrow(/unique/i);
+    const { rows: status } = await pg.query<{ status: string }>("select status from analyses");
+    expect(status[0]?.status).toBe("to_review");
   });
 });

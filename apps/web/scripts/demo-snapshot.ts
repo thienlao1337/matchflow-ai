@@ -1,31 +1,29 @@
 /**
  * Writes the demo analyses the mobile app falls back to when the API is
- * unreachable (Expo Go without a running server, offline screenshots).
+ * unreachable. Generated from the same seed as the web's demo store.
  * Run: pnpm --filter @matchflow/web demo:snapshot
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createOfflineAnalyzer, runMatchPipeline } from "@matchflow/ai";
-import { DEMO_PROFILE, DEMO_VACANCIES, type StoredAnalysis } from "@matchflow/shared";
+import { DEMO_PROFILE, type StoredAnalysis } from "@matchflow/shared";
+import { buildDemoAnalyses } from "../lib/demo-seed";
 
-const analyzer = createOfflineAnalyzer();
-const createdAt = "2026-11-29T09:00:00.000Z";
-const out: StoredAnalysis[] = [];
+export const SNAPSHOT_PATH = fileURLToPath(new URL("../../mobile/src/data/demo-snapshot.json", import.meta.url));
 
-for (const [i, vacancy] of DEMO_VACANCIES.entries()) {
-  const result = await runMatchPipeline(
-    { analyzer, loadProfile: async () => DEMO_PROFILE },
-    { profileId: DEMO_PROFILE.id, ...vacancy },
-  );
-  out.push({
+export async function buildSnapshot(): Promise<StoredAnalysis[]> {
+  const seeded = await buildDemoAnalyses();
+  return seeded.map(({ input, result }, i) => ({
     ...result,
+    status: "to_review",
     vacancyId: `00000000-0000-4000-8000-00000000010${i}`,
     profileId: DEMO_PROFILE.id,
-    sourceUrl: vacancy.sourceUrl,
-    createdAt,
-  });
+    sourceUrl: input.sourceUrl ?? null,
+    createdAt: "2026-11-29T09:00:00.000Z",
+  }));
 }
 
-const target = fileURLToPath(new URL("../../mobile/src/data/demo-snapshot.json", import.meta.url));
-writeFileSync(target, `${JSON.stringify(out, null, 2)}\n`);
-console.log(`Wrote ${out.length} analyses to ${target}`);
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const snapshot = await buildSnapshot();
+  writeFileSync(SNAPSHOT_PATH, `${JSON.stringify(snapshot, null, 2)}\n`);
+  console.log(`Wrote ${snapshot.length} analyses to ${SNAPSHOT_PATH}`);
+}

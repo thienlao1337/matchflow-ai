@@ -46,6 +46,7 @@ function toStored(
       salaryEstimate: row.salaryEstimate,
       recommendation: row.recommendation,
     },
+    status: row.status,
     coverLetter: row.coverLetter,
     webhookSent: row.webhookSentAt !== null,
     createdAt: row.createdAt.toISOString(),
@@ -114,6 +115,7 @@ export function createRepository(db: Database): AnalysisStore {
           sourceUrl: vacancies.sourceUrl,
           matchScore: analyses.matchScore,
           recommendation: analyses.recommendation,
+          status: analyses.status,
           matchedSkills: analyses.matchedSkills,
           missingSkills: analyses.missingSkills,
           createdAt: analyses.createdAt,
@@ -128,6 +130,23 @@ export function createRepository(db: Database): AnalysisStore {
         location: requirements.location,
         createdAt: createdAt.toISOString(),
       }));
+    },
+
+    async listStoredAnalyses(profileId, limit = 50) {
+      const rows = await db.query.vacancies.findMany({
+        where: eq(vacancies.profileId, profileId),
+        with: { analysis: true },
+        orderBy: desc(vacancies.createdAt),
+        limit,
+      });
+      return rows.flatMap((v) => (v.analysis ? [toStored(v, v.analysis)] : []));
+    },
+
+    async updateStatus(vacancyId, status) {
+      const [row] = await db.update(analyses).set({ status }).where(eq(analyses.vacancyId, vacancyId)).returning();
+      if (!row) return null;
+      const [vacancy] = await db.select().from(vacancies).where(eq(vacancies.id, vacancyId)).limit(1);
+      return vacancy ? toStored(vacancy, row) : null;
     },
 
     async getAnalysis(vacancyId) {

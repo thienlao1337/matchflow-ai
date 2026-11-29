@@ -12,7 +12,7 @@ import { z } from "zod";
 import { generateCoverLetter } from "./cover-letter";
 import { notifyHighMatch, ProfileNotFoundError, type PipelineDeps } from "./pipeline";
 import { EXTRACTION_SYSTEM_PROMPT } from "./prompts";
-import { scoreMatch } from "./scoring";
+import { scoreMatch } from "@matchflow/shared";
 
 const AGENT_SYSTEM_PROMPT = `You are MatchFlow, a job-application assistant.
 Given a job posting and a candidate profile id, work through these tools:

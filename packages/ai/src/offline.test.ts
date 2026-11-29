@@ -1,7 +1,6 @@
-import { DEMO_PROFILE, DEMO_VACANCIES, VacancyRequirementsSchema } from "@matchflow/shared";
+import { DEMO_PROFILE, DEMO_VACANCIES, VACANCY_PRESETS, VacancyRequirementsSchema, scoreMatch } from "@matchflow/shared";
 import { describe, expect, it } from "vitest";
 import { extractRequirementsOffline, writeCoverLetterOffline } from "./offline";
-import { scoreMatch } from "./scoring";
 
 const [mobile, ai, java] = DEMO_VACANCIES.map((v) => extractRequirementsOffline(v.text));
 
@@ -63,5 +62,44 @@ describe("writeCoverLetterOffline", () => {
     expect(letter.body).toContain(analysis.matchedSkills[0]);
     expect(letter.body).toContain(analysis.missingSkills[0]);
     expect(letter.body.trim().endsWith(DEMO_PROFILE.fullName)).toBe(true);
+    expect(letter.body).toContain("fundierte Erfahrung mit");
+    expect(letter.body).toContain("Ich entwickle seit vier Jahren");
+    // Accusative: "wie ich die <Firma> unterstützen kann"
+    expect(letter.body).toContain(`wie ich die ${ai.company} unterstützen kann`);
+  });
+
+  it("switches form of address for the modern du style", () => {
+    if (!ai) throw new Error("fixture");
+    const analysis = scoreMatch(DEMO_PROFILE, ai);
+    const letter = writeCoverLetterOffline(DEMO_PROFILE, ai, analysis, "du");
+    expect(letter.style).toBe("du");
+    expect(letter.body).toMatch(/^Hallo liebes Team der .+,/);
+    expect(letter.body).toContain("eure Ausschreibung");
+    expect(letter.body).toContain("Viele Grüße");
+    expect(letter.body).not.toMatch(/\b(Sie|Ihre|Ihnen)\b/);
+  });
+});
+
+describe("presets", () => {
+  const score = (id: keyof typeof VACANCY_PRESETS) => {
+    const req = extractRequirementsOffline(VACANCY_PRESETS[id].text);
+    return { req, analysis: scoreMatch(DEMO_PROFILE, req) };
+  };
+
+  it("ideal preset is a strong match without red flags", () => {
+    const { req, analysis } = score("ideal");
+    expect(req.redFlags).toEqual([]);
+    expect(analysis.matchScore).toBeGreaterThanOrEqual(85);
+  });
+
+  it("red-flag preset surfaces several warning signs", () => {
+    const { req } = score("redFlags");
+    expect(req.redFlags.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("SAP/Java preset is a clear skip", () => {
+    const { req, analysis } = score("mismatch");
+    expect(req.mustHaveSkills).toEqual(expect.arrayContaining(["SAP S/4HANA", "ABAP", "Java"]));
+    expect(analysis.recommendation).toBe("skip");
   });
 });

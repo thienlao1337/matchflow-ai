@@ -1,5 +1,6 @@
 import type {
   AnalysisListItem,
+  AnalysisStatus,
   AnalysisResult,
   CandidateProfile,
   CreateCandidateProfile,
@@ -17,7 +18,10 @@ export interface AnalysisStore {
   createProfile(input: CreateCandidateProfile): Promise<CandidateProfile>;
   saveAnalysis(input: VacancyInput, result: AnalysisResult): Promise<StoredAnalysis>;
   listAnalyses(profileId: string, limit?: number): Promise<AnalysisListItem[]>;
+  /** Full analyses incl. requirements — the dashboard re-scores them client-side (what-if). */
+  listStoredAnalyses(profileId: string, limit?: number): Promise<StoredAnalysis[]>;
   getAnalysis(vacancyId: string): Promise<StoredAnalysis | null>;
+  updateStatus(vacancyId: string, status: AnalysisStatus): Promise<StoredAnalysis | null>;
 }
 
 export function toListItem(a: StoredAnalysis): AnalysisListItem {
@@ -29,6 +33,7 @@ export function toListItem(a: StoredAnalysis): AnalysisListItem {
     sourceUrl: a.sourceUrl,
     matchScore: a.analysis.matchScore,
     recommendation: a.analysis.recommendation,
+    status: a.status,
     matchedSkills: a.analysis.matchedSkills,
     missingSkills: a.analysis.missingSkills,
     createdAt: a.createdAt,

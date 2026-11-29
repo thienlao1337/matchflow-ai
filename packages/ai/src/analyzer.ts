@@ -1,6 +1,7 @@
 import type {
   CandidateProfile,
   CoverLetter,
+  LetterStyle,
   MatchAnalysis,
   VacancyRequirements,
 } from "@matchflow/shared";
@@ -19,6 +20,7 @@ export interface Analyzer {
     profile: CandidateProfile,
     vacancy: VacancyRequirements,
     analysis: MatchAnalysis,
+    style?: LetterStyle,
   ): Promise<CoverLetter>;
 }
 
@@ -26,7 +28,7 @@ export function createLlmAnalyzer(model: LanguageModel): Analyzer {
   return {
     mode: "llm",
     extract: (text) => extractRequirements(model, text),
-    writeLetter: (profile, vacancy, analysis) =>
-      generateCoverLetter(model, profile, vacancy, analysis),
+    writeLetter: (profile, vacancy, analysis, style) =>
+      generateCoverLetter(model, profile, vacancy, analysis, style),
   };
 }

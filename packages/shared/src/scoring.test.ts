@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { profile, requirements } from "./__fixtures__";
-import { recommend, scoreMatch } from "./scoring";
+import { explainScore, recommend, scoreMatch } from "./scoring";
 
 describe("scoreMatch", () => {
   it("gives a high score when all must-haves, language and seniority match", () => {
@@ -69,5 +69,20 @@ describe("recommend", () => {
     [49, "skip"],
   ] as const)("score %i -> %s", (score, expected) => {
     expect(recommend(score)).toBe(expected);
+  });
+});
+
+describe("explainScore", () => {
+  it("adds up to the score and shows each component", () => {
+    const b = explainScore(profile, { ...requirements, redFlags: ["unbezahlter Probetag"] });
+    expect(b.components.map((c) => [c.key, c.credit, c.total, c.points])).toEqual([
+      ["mustHave", 3, 3, 70],
+      ["niceToHave", 1, 2, 7.5],
+      ["languages", 1, 1, 10],
+      ["seniority", 1, 1, 5],
+    ]);
+    expect(b.redFlags).toEqual({ count: 1, perFlag: 5, cap: 15, points: -5 });
+    expect(b.raw).toBe(92.5);
+    expect(b.total).toBe(scoreMatch(profile, { ...requirements, redFlags: ["unbezahlter Probetag"] }).matchScore);
   });
 });

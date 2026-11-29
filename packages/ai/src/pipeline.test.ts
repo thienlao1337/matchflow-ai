@@ -12,13 +12,20 @@ describe("runMatchPipeline", () => {
     const model = scriptedModel([{ text: JSON.stringify(requirements) }, { text: JSON.stringify(letter) }]);
     const fetch = vi.fn(async () => new Response(null, { status: 200 }));
 
-    const result = await runMatchPipeline(
+    const { result, trace } = await runMatchPipeline(
       { analyzer: createLlmAnalyzer(model), loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch, now: fixedNow },
       { profileId: profile.id, text: vacancyText, sourceUrl: "https://jobs.example.com/1" },
     );
 
     expect(result.analysis.matchScore).toBe(93);
     expect(result.coverLetter?.subject).toBe(letter.subject);
+    expect(result.coverLetter?.style).toBe("sie");
+    expect(trace.map((t) => [t.step, t.skipped])).toEqual([
+      ["extract", false],
+      ["redFlags", false],
+      ["score", false],
+      ["letter", false],
+    ]);
     expect(result.webhookSent).toBe(true);
     expect(model.doGenerateCalls).toHaveLength(2);
 
@@ -40,11 +47,12 @@ describe("runMatchPipeline", () => {
     const model = scriptedModel([{ text: JSON.stringify(weak) }]);
     const fetch = vi.fn();
 
-    const result = await runMatchPipeline(
+    const { result, trace } = await runMatchPipeline(
       { analyzer: createLlmAnalyzer(model), loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch },
       { profileId: profile.id, text: vacancyText },
     );
 
+    expect(trace.at(-1)).toEqual({ step: "letter", ms: 0, skipped: true });
     expect(result.analysis.recommendation).toBe("skip");
     expect(result.coverLetter).toBeNull();
     expect(result.webhookSent).toBe(false);
@@ -57,7 +65,7 @@ describe("runMatchPipeline", () => {
     const fetch = vi.fn(async () => {
       throw new Error("ECONNREFUSED");
     });
-    const result = await runMatchPipeline(
+    const { result } = await runMatchPipeline(
       { analyzer: createLlmAnalyzer(model), loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch },
       { profileId: profile.id, text: vacancyText },
     );
