@@ -175,10 +175,10 @@ This project was built with Claude Code. Generated code was reviewed against the
 
 | # | What the AI generated | Why it was wrong | Fix |
 |---|---|---|---|
-| 1 | `scoreTone` and recommendation labels inside `apps/web/lib/format.ts` | The mobile client needs identical colour rules; copying them lets the clients drift (checklist item 1) | Moved to `packages/shared/src/presentation.ts` — [`8b9899b`](../../commit/8b9899b) |
-| 2 | The high-match webhook payload built twice (pipeline and agent); `runMatchAgent` declaring its own `{ profileId; text; sourceUrl? }` type | Duplicated contract logic, and a hand-written type next to the shared `VacancyInput` | One `notifyHighMatch` builder; agent takes `VacancyInput` — [`2717ed9`](../../commit/2717ed9) |
-| 3 | Swipe gestures created inline on every render; `runOnJS` from Reanimated | `GestureDetector` re-attached handlers on each parent update; `runOnJS` is deprecated in Reanimated 4 — API recalled from pre-4.x training data | `useMemo` for gestures, `scheduleOnRN` from `react-native-worklets` — [`c2889ea`](../../commit/c2889ea) |
-| 4 | `POST /api/analyses` calling Claude with no limit | A public demo link could spend the API budget | Per-IP limit for LLM mode only, `429` + `Retry-After` — [`bcd7bd2`](../../commit/bcd7bd2) |
+| 1 | `scoreTone` and recommendation labels inside `apps/web/lib/format.ts` | The mobile client needs identical colour rules; copying them lets the clients drift (checklist item 1) | Moved to `packages/shared/src/presentation.ts` — [`f3c05d2`](../../commit/f3c05d2) |
+| 2 | The high-match webhook payload built twice (pipeline and agent); `runMatchAgent` declaring its own `{ profileId; text; sourceUrl? }` type | Duplicated contract logic, and a hand-written type next to the shared `VacancyInput` | One `notifyHighMatch` builder; agent takes `VacancyInput` — [`26b5bd2`](../../commit/26b5bd2) |
+| 3 | Swipe gestures created inline on every render; `runOnJS` from Reanimated | `GestureDetector` re-attached handlers on each parent update; `runOnJS` is deprecated in Reanimated 4 — API recalled from pre-4.x training data | `useMemo` for gestures, `scheduleOnRN` from `react-native-worklets` — [`ad608c7`](../../commit/ad608c7) |
+| 4 | `POST /api/analyses` calling Claude with no limit | A public demo link could spend the API budget | Per-IP limit for LLM mode only, `429` + `Retry-After` — [`81ee172`](../../commit/81ee172) |
 
 Caught before commit, by tests or by looking at the running app:
 
