@@ -184,7 +184,8 @@ export function extractRequirementsOffline(text: string): VacancyRequirements {
       ? `${formatEur(salary.min)}–${formatEur(salary.max)} € brutto/Jahr (laut Anzeige)`
       : `${SALARY_BY_SENIORITY[seniority]} (Schätzung)`,
     redFlags,
-    summary: lines.slice(1, 3).join(" "),
+    // First descriptive sentence after the headline, skipping requirement lists.
+    summary: lines.slice(1).find((l) => !/^[\wäöüÄÖÜ ]{3,30}:/.test(l)) ?? lines[1] ?? "",
   };
 }
 
