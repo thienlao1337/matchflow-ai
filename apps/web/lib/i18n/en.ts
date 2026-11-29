@@ -9,8 +9,8 @@ export const en = {
   },
   demo: {
     banner: "Demo mode",
-    offline: "rule-based analyzer (no ANTHROPIC_API_KEY)",
-    llm: "Claude analyzer",
+    offline: "rule-based analyzer (set GOOGLE_GENERATIVE_AI_API_KEY for Gemini)",
+    llm: (model: string) => `${model} analyzer`,
     memory: "in-memory storage (no DATABASE_URL)",
     postgres: "Postgres",
     resets: "Data resets on restart.",
@@ -102,7 +102,7 @@ export const en = {
     seniorityRatio: (credit: string): string => (credit === "1" ? "same level" : credit === "0.5" ? "one level apart" : "two or more levels apart"),
     redFlags: (n: number) => (n === 1 ? "1 red flag × −5" : `${n} red flags × −5, max −15`),
     total: "Score (rounded)",
-    note: "Claude only extracts facts from the posting. The score is calculated by this formula in code.",
+    note: "The AI model only extracts facts from the posting. The score is calculated by this formula in code.",
   },
   extracted: {
     title: "Extracted requirements",

@@ -196,6 +196,7 @@ export function extractRequirementsOffline(text: string): VacancyRequirements {
 export function createOfflineAnalyzer(): Analyzer {
   return {
     mode: "offline",
+    label: "rules",
     extract: async (text) => extractRequirementsOffline(text),
     writeLetter: async (profile, vacancy, analysis, style) =>
       writeCoverLetterOffline(profile, vacancy, analysis, style),

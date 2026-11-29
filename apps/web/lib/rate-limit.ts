@@ -1,6 +1,6 @@
 /**
  * Fixed-window limiter keyed by client IP. In-memory, so on serverless it limits
- * per instance — enough to stop a demo link from draining the Anthropic budget,
+ * per instance — enough to stop a demo link from draining the API quota or budget,
  * not a substitute for an edge/Redis limiter in production.
  */
 export interface RateLimiter {

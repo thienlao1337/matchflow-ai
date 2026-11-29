@@ -11,8 +11,8 @@ export const de: Messages = {
   },
   demo: {
     banner: "Demo-Modus",
-    offline: "regelbasierte Analyse (kein ANTHROPIC_API_KEY)",
-    llm: "Analyse mit Claude",
+    offline: "regelbasierte Analyse (für Gemini GOOGLE_GENERATIVE_AI_API_KEY setzen)",
+    llm: (model) => `Analyse mit ${model}`,
     memory: "Speicherung im Arbeitsspeicher (keine DATABASE_URL)",
     postgres: "Postgres",
     resets: "Daten werden beim Neustart zurückgesetzt.",
@@ -105,7 +105,7 @@ export const de: Messages = {
       credit === "1" ? "gleiche Stufe" : credit === "0.5" ? "eine Stufe Abstand" : "zwei oder mehr Stufen Abstand",
     redFlags: (n) => (n === 1 ? "1 Warnsignal × −5" : `${n} Warnsignale × −5, max. −15`),
     total: "Ergebnis (gerundet)",
-    note: "Claude extrahiert nur Fakten aus der Anzeige. Der Wert wird mit dieser Formel im Code berechnet.",
+    note: "Das KI-Modell extrahiert nur Fakten aus der Anzeige. Der Wert wird mit dieser Formel im Code berechnet.",
   },
   extracted: {
     title: "Extrahierte Anforderungen",

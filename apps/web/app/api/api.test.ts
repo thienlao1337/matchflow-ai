@@ -20,6 +20,7 @@ import * as profiles from "./profiles/route";
 beforeAll(() => {
   delete process.env.DATABASE_URL;
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 });
 
 const post = (body: unknown) =>

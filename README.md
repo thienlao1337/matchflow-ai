@@ -10,7 +10,7 @@
 | **Mobile (Expo Web)** | _add your Vercel URL after the first deploy_ |
 | **Expo Go** | `pnpm --filter @matchflow/mobile start --tunnel` → scan the QR code |
 
-> Without `ANTHROPIC_API_KEY` / `DATABASE_URL` the app runs in an explicit **demo mode**: a rule-based analyzer and in-memory storage, seeded with three sample vacancies. A banner says so — no output is passed off as LLM-generated.
+> Without an AI key (`GOOGLE_GENERATIVE_AI_API_KEY` or `ANTHROPIC_API_KEY`) or `DATABASE_URL` the app runs in an explicit **demo mode**: a rule-based analyzer and in-memory storage, seeded with three sample vacancies. A banner says so — no output is passed off as LLM-generated.
 
 ![Dashboard with the what-if simulator on: adding Python and German C1 re-scores every vacancy](docs/screenshots/web-dashboard.png)
 
@@ -42,7 +42,7 @@ Sample export: [`docs/anschreiben-din5008.pdf`](docs/anschreiben-din5008.pdf)
 
 ## Stack
 
-TypeScript end-to-end · pnpm workspaces + Turborepo · Zod 4 · **Vercel AI SDK 7** with Anthropic Claude · PostgreSQL (Neon) + **Drizzle ORM** · **Next.js 16** (App Router, Tailwind v4) · **Expo SDK 58** (Expo Router, NativeWind v5, Reanimated 4, Gesture Handler) · Vitest · ESLint · GitHub Actions
+TypeScript end-to-end · pnpm workspaces + Turborepo · Zod 4 · **Vercel AI SDK 7** with Google Gemini (free tier) or Anthropic Claude · PostgreSQL (Neon) + **Drizzle ORM** · **Next.js 16** (App Router, Tailwind v4) · **Expo SDK 58** (Expo Router, NativeWind v5, Reanimated 4, Gesture Handler) · Vitest · ESLint · GitHub Actions
 
 ## Architecture
 
@@ -62,7 +62,7 @@ flowchart LR
   web --> ai & db & shared
   ai --> shared
   db --> shared
-  ai -. "Claude (AI SDK)" .-> llm[(Anthropic API)]
+  ai -. "AI SDK" .-> llm[(Gemini or Claude)]
   db -.-> pg[(PostgreSQL)]
   ai -. "score ≥ 80" .-> hook[(Webhook)]
 ```
@@ -77,7 +77,7 @@ matchflow-ai/
 └── packages/
     ├── shared/             Zod schemas + inferred types, skill normalisation, demo data
     ├── db/                 Drizzle schema, SQL migrations, Postgres + in-memory stores
-    └── ai/                 analyzers (Claude / offline), scoring, pipeline, agent
+    └── ai/                 analyzers (Gemini or Claude / offline), pipeline, agent, model selection
 ```
 
 Dependency rules (from `CLAUDE.md`): `ai` never imports `db` — persistence is injected — and `mobile` imports only `shared`, talking to the backend over HTTP.
@@ -86,7 +86,7 @@ Dependency rules (from `CLAUDE.md`): `ai` never imports `db` — persistence is 
 
 ```
 vacancy text ─► Analyzer.extract ─► scoreMatch ─► Analyzer.writeLetter ─► notifyHighMatch
-                Claude + Output.object  pure function  Claude + Output.object   only if score ≥ 80,
+                LLM + Output.object     pure function  LLM + Output.object      only if score ≥ 80,
                 (Zod-validated JSON)    (unit-tested)  (German, formal "Sie")   never throws
 ```
 
@@ -94,8 +94,8 @@ vacancy text ─► Analyzer.extract ─► scoreMatch ─► Analyzer.writeLett
 
 - **The model extracts facts; code computes the score.** `scoreMatch` (in `packages/shared`, so the browser can re-run it for the simulator and explain it in the formula view) is a pure function with fixed weights — must-have 70, nice-to-have 15, languages (CEFR) 10, seniority 5, red flags up to −15. A hallucination cannot produce a 95 %, and every rule has a test.
 - **Structured outputs everywhere.** Every LLM response is parsed against a schema from `packages/shared`; malformed output is an error, not a broken UI (tested with `MockLanguageModelV4`).
-- **Two orchestration modes.** `runMatchPipeline` is a code-driven workflow and the default for the API (predictable cost and latency). `runMatchAgent` lets Claude drive five tools (`get_candidate_profile → save_requirements → score_match → draft_cover_letter → notify_high_match`); typed results are collected from tool state, not parsed from the model's final text.
-- **Ports and adapters, not if-statements.** `Analyzer` (Claude / offline rules) and `AnalysisStore` (Postgres / in-memory) are interfaces, so demo mode, tests and production run the same pipeline.
+- **Two orchestration modes.** `runMatchPipeline` is a code-driven workflow and the default for the API (predictable cost and latency). `runMatchAgent` lets the model drive five tools (`get_candidate_profile → save_requirements → score_match → draft_cover_letter → notify_high_match`); typed results are collected from tool state, not parsed from the model's final text.
+- **Ports and adapters, not if-statements.** `Analyzer` (Gemini or Claude / offline rules) and `AnalysisStore` (Postgres / in-memory) are interfaces, so demo mode, tests and production run the same pipeline.
 - **Side effects can't break the result.** A failing webhook returns `webhookSent: false`; the analysis is still saved.
 - **The database enforces invariants too.** `CHECK (match_score BETWEEN 0 AND 100)` and one analysis per vacancy, verified by a test that applies the real migration to Postgres (PGlite).
 - **Mobile degrades honestly.** The API client falls back to a bundled snapshot only when the server is unreachable — never on 404/422/500 — and the UI shows a "demo data" pill when it does.
@@ -130,7 +130,7 @@ pnpm --filter @matchflow/mobile start       # Expo Go / simulator / press "w" fo
 
 Set `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) to the web app's address — your LAN IP when using Expo Go on a phone.
 
-**With Claude and Postgres** (copy `.env.example` → `apps/web/.env.local`):
+**With a real model and Postgres** (copy `.env.example` → `apps/web/.env.local`). The cheapest setup: a free Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) and a free Neon database.
 
 ```bash
 pnpm --filter @matchflow/db db:migrate
@@ -139,8 +139,10 @@ pnpm --filter @matchflow/db db:seed         # demo profile with a fixed id
 
 | Variable | Effect |
 |---|---|
-| `ANTHROPIC_API_KEY` | switches from the offline analyzer to Claude |
-| `MATCHFLOW_MODEL` | optional, defaults to `claude-opus-5-5` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | switches from the offline analyzer to Gemini (`gemini-2.5-flash-lite`, free tier) |
+| `ANTHROPIC_API_KEY` | switches to Claude (`claude-opus-5-5`, paid) |
+| `AI_PROVIDER` | optional, `google` or `anthropic` when both keys are set (default: Gemini) |
+| `MATCHFLOW_MODEL` | optional, overrides the model id |
 | `DATABASE_URL` | switches from in-memory storage to Postgres (Neon) |
 | `MATCH_WEBHOOK_URL` | optional, receives `match.high` events |
 
@@ -162,7 +164,7 @@ Two Vercel projects from the same repository:
 | Package | What is tested |
 |---|---|
 | `shared` | every scoring rule and the formula breakdown; skill normalisation |
-| `ai` | pipeline with mocked Claude (happy path, weak match, webhook failure, invalid model output, unknown profile); pipeline trace; the agent's full tool-call chain; the offline analyzer on demo vacancies and presets; Sie/du letters incl. German grammar checks |
+| `ai` | provider selection; pipeline with a mocked model (happy path, weak match, webhook failure, invalid model output, unknown profile); pipeline trace; the agent's full tool-call chain; the offline analyzer on demo vacancies and presets; Sie/du letters incl. German grammar checks |
 | `db` | migrations on a real Postgres (PGlite) incl. constraints; in-memory store |
 | `web` | route handlers end to end (incl. status PATCH, letter styles, webhook dry run), KPIs, what-if simulation, rate limiter, mobile snapshot in sync with the web seed |
 | `mobile` | API client fallback rules, status sync, contract validation, swipe thresholds |
@@ -178,7 +180,7 @@ This project was built with Claude Code. Generated code was reviewed against the
 | 1 | `scoreTone` and recommendation labels inside `apps/web/lib/format.ts` | The mobile client needs identical colour rules; copying them lets the clients drift (checklist item 1) | Moved to `packages/shared/src/presentation.ts` — [`f3c05d2`](../../commit/f3c05d2) |
 | 2 | The high-match webhook payload built twice (pipeline and agent); `runMatchAgent` declaring its own `{ profileId; text; sourceUrl? }` type | Duplicated contract logic, and a hand-written type next to the shared `VacancyInput` | One `notifyHighMatch` builder; agent takes `VacancyInput` — [`26b5bd2`](../../commit/26b5bd2) |
 | 3 | Swipe gestures created inline on every render; `runOnJS` from Reanimated | `GestureDetector` re-attached handlers on each parent update; `runOnJS` is deprecated in Reanimated 4 — API recalled from pre-4.x training data | `useMemo` for gestures, `scheduleOnRN` from `react-native-worklets` — [`ad608c7`](../../commit/ad608c7) |
-| 4 | `POST /api/analyses` calling Claude with no limit | A public demo link could spend the API budget | Per-IP limit for LLM mode only, `429` + `Retry-After` — [`81ee172`](../../commit/81ee172) |
+| 4 | `POST /api/analyses` calling the LLM with no limit | A public demo link could spend the API budget | Per-IP limit for LLM mode only, `429` + `Retry-After` — [`81ee172`](../../commit/81ee172) |
 
 Caught before commit, by tests or by looking at the running app:
 
@@ -191,7 +193,8 @@ Caught before commit, by tests or by looking at the running app:
 
 ## Known limitations
 
-- The offline analyzer is a keyword/rule engine for demo purposes; real extraction quality comes from Claude.
+- The offline analyzer is a keyword/rule engine for demo purposes; real extraction quality comes from the LLM.
+- On Gemini's free tier Google may use prompts to improve its products, and requests are rate-limited. Use a paid key for real personal data.
 - The rate limiter is in-memory (per server instance). Production would use Redis or an edge limiter.
 - Single user: no auth; profiles are created via the API or the seed script.
 - Mobile ships a light theme only; NativeWind v5 is a release candidate. The mobile app uses the system font; the web uses IBM Plex.

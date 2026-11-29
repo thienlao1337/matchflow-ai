@@ -6,7 +6,7 @@ export async function ModeBanner() {
   const [{ storage, analyzer }, { t }] = await Promise.all([getServices(), getServerI18n()]);
   if (storage === "postgres" && analyzer.mode === "llm") return null;
   const parts = [
-    analyzer.mode === "offline" ? t.demo.offline : t.demo.llm,
+    analyzer.mode === "offline" ? t.demo.offline : t.demo.llm(analyzer.label),
     storage === "memory" ? t.demo.memory : t.demo.postgres,
   ];
   return (

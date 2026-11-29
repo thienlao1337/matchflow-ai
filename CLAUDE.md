@@ -20,11 +20,11 @@ AI assistant that analyses job postings, scores them against a candidate profile
 - **One source of truth for types**: every domain type is `z.infer<>` of a schema in `packages/shared`. Never redeclare a type in an app.
 - Validate every external input with Zod: request bodies, query params, env vars, LLM output (`Output.object({ schema })`), webhook payloads.
 - The LLM extracts facts; **scores are computed in code** (`packages/shared/src/scoring.ts`, also re-run in the browser for the what-if simulator). Never ask the model for a number shown to users.
-- Business logic needs Vitest tests next to the file (`*.test.ts`). LLM calls are tested with `MockLanguageModelV4` from `ai/test`, never against the real API.
+- Business logic needs Vitest tests next to the file (`*.test.ts`). LLM calls are tested with `MockLanguageModelV4` from `ai/test`, never against a real provider API.
 - React components ≤ 200 lines; extract hooks/subcomponents beyond that.
 - Mobile: Expo APIs change every SDK — check the installed package types or current docs, not memory. NativeWind only styles core components; wrap or pad third-party views manually.
 - UI copy lives in `apps/web/lib/i18n/{en,de}.ts` (and `apps/mobile/src/lib/i18n.tsx`); never hard-code user-facing strings. `de` is typed against `en`, so a missing key fails the build.
-- No secrets in code. Env vars: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `MATCHFLOW_MODEL` (optional), `MATCH_WEBHOOK_URL` (optional).
+- No secrets in code. Env vars: `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY` (Gemini, free tier) and/or `ANTHROPIC_API_KEY` (Claude), `AI_PROVIDER`, `MATCHFLOW_MODEL`, `MATCH_WEBHOOK_URL` (all optional). Provider selection lives in `packages/ai/src/model.ts`.
 - Schema changes: edit `packages/db/src/schema.ts`, then `pnpm --filter @matchflow/db db:generate`; never hand-edit generated SQL.
 
 ## Before you say "done"

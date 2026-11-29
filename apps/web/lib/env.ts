@@ -2,7 +2,10 @@ import { z } from "zod";
 
 const EnvSchema = z.object({
   DATABASE_URL: z.url().optional(),
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1).optional(),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  AI_PROVIDER: z.enum(["google", "anthropic"]).optional(),
+  MATCHFLOW_MODEL: z.string().min(1).optional(),
   MATCH_WEBHOOK_URL: z.url().optional(),
 });
 

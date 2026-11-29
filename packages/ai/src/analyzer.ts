@@ -15,6 +15,8 @@ import { extractRequirements } from "./extract";
  */
 export interface Analyzer {
   readonly mode: "llm" | "offline";
+  /** Shown in the UI, e.g. "Gemini" or "Claude"; "rules" for the offline analyzer. */
+  readonly label: string;
   extract(vacancyText: string): Promise<VacancyRequirements>;
   writeLetter(
     profile: CandidateProfile,
@@ -24,9 +26,10 @@ export interface Analyzer {
   ): Promise<CoverLetter>;
 }
 
-export function createLlmAnalyzer(model: LanguageModel): Analyzer {
+export function createLlmAnalyzer(model: LanguageModel, label = "LLM"): Analyzer {
   return {
     mode: "llm",
+    label,
     extract: (text) => extractRequirements(model, text),
     writeLetter: (profile, vacancy, analysis, style) =>
       generateCoverLetter(model, profile, vacancy, analysis, style),

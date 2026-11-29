@@ -4,7 +4,7 @@ import { analyzeAndStore, getServices } from "@/lib/services";
 import { apiError, handleError, json, parseBody, preflight, validationError } from "@/lib/http";
 import { clientKey, createRateLimiter } from "@/lib/rate-limit";
 
-/** Only LLM-backed analyses cost money; the offline demo analyzer is not limited. */
+/** Only LLM-backed analyses cost money or free-tier quota; the offline demo analyzer is not limited. */
 const llmLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 60 * 1000 });
 
 const ListQuerySchema = z.object({
