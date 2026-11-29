@@ -22,14 +22,17 @@ AI assistant that analyses job postings, scores them against a candidate profile
 - The LLM extracts facts; **scores are computed in code** (`packages/ai/src/scoring.ts`). Never ask the model for a number shown to users.
 - Business logic needs Vitest tests next to the file (`*.test.ts`). LLM calls are tested with `MockLanguageModelV4` from `ai/test`, never against the real API.
 - React components ≤ 200 lines; extract hooks/subcomponents beyond that.
+- Mobile: Expo APIs change every SDK — check the installed package types or current docs, not memory. NativeWind only styles core components; wrap or pad third-party views manually.
 - No secrets in code. Env vars: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `MATCHFLOW_MODEL` (optional), `MATCH_WEBHOOK_URL` (optional).
 - Schema changes: edit `packages/db/src/schema.ts`, then `pnpm --filter @matchflow/db db:generate`; never hand-edit generated SQL.
 
 ## Before you say "done"
 
 ```bash
-pnpm typecheck && pnpm test
+pnpm lint && pnpm typecheck && pnpm test
 ```
+
+For UI changes also run the app and look at it (web: `pnpm --filter @matchflow/web dev`; mobile: `pnpm --filter @matchflow/mobile web`) at desktop and phone widths.
 
 ## Review checklist (apply to AI-generated diffs)
 

@@ -1,57 +1,176 @@
 # MatchFlow AI
 
-> AI-ассистент для соискателя: вставляешь текст вакансии и получаешь структурированный разбор требований, детерминированный match-score, список недостающих навыков, red flags и черновик Anschreiben на немецком. При совпадении ≥ 80 % отправляется webhook (Telegram / n8n).
+**Paste a job posting → get a typed breakdown of its requirements, a deterministic match score against your profile, the skills you're missing, red flags, and a German cover letter (Anschreiben) — on the web and on your phone.** Strong matches (≥ 80) trigger a webhook (Telegram bot, n8n, Zapier).
 
-**Live:** _web demo (Vercel): TBD_ · _Expo Go QR: TBD_
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
+| | |
+|---|---|
+| **Web demo** | _add your Vercel URL after the first deploy_ |
+| **Mobile (Expo Web)** | _add your Vercel URL after the first deploy_ |
+| **Expo Go** | `pnpm --filter @matchflow/mobile start --tunnel` → scan the QR code |
+
+> Without `ANTHROPIC_API_KEY` / `DATABASE_URL` the app runs in an explicit **demo mode**: a rule-based analyzer and in-memory storage, seeded with three sample vacancies. A banner says so — no output is passed off as LLM-generated.
+
+![Web dashboard](docs/screenshots/web-dashboard.png)
+
+![Mobile: swipe feed, swipe in progress, skill breakdown, Anschreiben preview](docs/screenshots/mobile-screens.png)
+
+<details>
+<summary>More screenshots</summary>
+
+![Analysis detail](docs/screenshots/web-analysis.png)
+![New analysis form](docs/screenshots/web-new.png)
+
+</details>
 
 ## Stack
 
-pnpm + Turborepo · TypeScript strict · Zod 4 · Vercel AI SDK 7 + Anthropic (Claude) · PostgreSQL (Neon) + Drizzle ORM · Vitest · Next.js (web) · Expo Router (mobile)
+TypeScript end-to-end · pnpm workspaces + Turborepo · Zod 4 · **Vercel AI SDK 7** with Anthropic Claude · PostgreSQL (Neon) + **Drizzle ORM** · **Next.js 16** (App Router, Tailwind v4) · **Expo SDK 58** (Expo Router, NativeWind v5, Reanimated 4, Gesture Handler) · Vitest · ESLint · GitHub Actions
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph apps
+    mobile["apps/mobile<br/>Expo Router"]
+    web["apps/web<br/>Next.js dashboard + REST API"]
+  end
+  subgraph packages
+    shared["packages/shared<br/>Zod schemas = all types"]
+    ai["packages/ai<br/>extract · score · letter · webhook · agent"]
+    db["packages/db<br/>Drizzle schema + repository"]
+  end
+  mobile -- "HTTP /api/*" --> web
+  mobile --> shared
+  web --> ai & db & shared
+  ai --> shared
+  db --> shared
+  ai -. "Claude (AI SDK)" .-> llm[(Anthropic API)]
+  db -.-> pg[(PostgreSQL)]
+  ai -. "score ≥ 80" .-> hook[(Webhook)]
+```
 
 ```
 matchflow-ai/
-├── CLAUDE.md            # rules for Claude Code (types, tests, review checklist)
+├── CLAUDE.md               rules for Claude Code: types, tests, review checklist
+├── eslint.config.mjs       enforces those rules (no any, hooks, 200-line budget)
 ├── apps/
-│   ├── web/             # Next.js dashboard + REST API          (next step)
-│   └── mobile/          # Expo Router client                    (next step)
+│   ├── web/                Next.js: dashboard, analysis pages, /api/* route handlers
+│   └── mobile/             Expo Router: swipe feed, skill breakdown, letter preview
 └── packages/
-    ├── shared/          # Zod schemas = single source of types
-    ├── db/              # Drizzle schema, migrations, repository
-    └── ai/              # extraction, scoring, cover letter, webhook, agent
+    ├── shared/             Zod schemas + inferred types, skill normalisation, demo data
+    ├── db/                 Drizzle schema, SQL migrations, Postgres + in-memory stores
+    └── ai/                 analyzers (Claude / offline), scoring, pipeline, agent
 ```
 
-## How the analysis works
+Dependency rules (from `CLAUDE.md`): `ai` never imports `db` — persistence is injected — and `mobile` imports only `shared`, talking to the backend over HTTP.
+
+## How an analysis works
 
 ```
-vacancy text ──► extractRequirements ──► scoreMatch ──► generateCoverLetter ──► webhook
-                 LLM + Output.object     pure function   LLM + Output.object     if score ≥ 80
-                 (Zod-validated JSON)    (unit-tested)   (German, "Sie")          never throws
+vacancy text ─► Analyzer.extract ─► scoreMatch ─► Analyzer.writeLetter ─► notifyHighMatch
+                Claude + Output.object  pure function  Claude + Output.object   only if score ≥ 80,
+                (Zod-validated JSON)    (unit-tested)  (German, formal "Sie")   never throws
 ```
 
-Ключевые решения:
+**Design decisions worth reviewing**
 
-- **Модель извлекает факты, а оценку считает код.** `scoreMatch` — чистая функция с фиксированными весами: must-have 70, nice-to-have 15, языки 10, seniority 5, штраф за red flags до −15. Галлюцинация модели не может «нарисовать» 95 %, а каждое правило покрыто тестом.
-- **Structured outputs.** Каждый ответ LLM проходит валидацию по Zod-схеме из `packages/shared`. Если модель вернула невалидный JSON, получаем ошибку, а не сломанный UI (это тоже есть в тестах).
-- **Два режима оркестрации.** `runMatchPipeline` — workflow под управлением кода, путь по умолчанию для REST API: предсказуемые стоимость и задержка. `runMatchAgent` — режим, в котором модель сама вызывает инструменты (`get_candidate_profile → save_requirements → score_match → draft_cover_letter → notify_high_match`), а типизированные результаты собираются из состояния инструментов, а не из финального текста модели.
-- **Побочные эффекты не роняют результат.** Если webhook упал, анализ всё равно сохраняется: `webhookSent: false`.
-- **Ограничения на уровне БД.** `CHECK (match_score BETWEEN 0 AND 100)` и одна запись анализа на вакансию проверяются тестом на настоящем Postgres (PGlite).
+- **The model extracts facts; code computes the score.** `scoreMatch` is a pure function with fixed weights — must-have 70, nice-to-have 15, languages (CEFR) 10, seniority 5, red flags up to −15. A hallucination cannot produce a 95 %, and every rule has a test.
+- **Structured outputs everywhere.** Every LLM response is parsed against a schema from `packages/shared`; malformed output is an error, not a broken UI (tested with `MockLanguageModelV4`).
+- **Two orchestration modes.** `runMatchPipeline` is a code-driven workflow and the default for the API (predictable cost and latency). `runMatchAgent` lets Claude drive five tools (`get_candidate_profile → save_requirements → score_match → draft_cover_letter → notify_high_match`); typed results are collected from tool state, not parsed from the model's final text.
+- **Ports and adapters, not if-statements.** `Analyzer` (Claude / offline rules) and `AnalysisStore` (Postgres / in-memory) are interfaces, so demo mode, tests and production run the same pipeline.
+- **Side effects can't break the result.** A failing webhook returns `webhookSent: false`; the analysis is still saved.
+- **The database enforces invariants too.** `CHECK (match_score BETWEEN 0 AND 100)` and one analysis per vacancy, verified by a test that applies the real migration to Postgres (PGlite).
+- **Mobile degrades honestly.** The API client falls back to a bundled snapshot only when the server is unreachable — never on 404/422/500 — and the UI shows a "demo data" pill when it does.
+
+## REST API
+
+| Method | Path | Body / query | Response |
+|---|---|---|---|
+| `GET` | `/api/health` | — | `{ status, storage, analyzer }` |
+| `GET` | `/api/profiles` | — | `{ data: CandidateProfile[] }` |
+| `POST` | `/api/profiles` | `CreateCandidateProfile` | `201 { data: CandidateProfile }` |
+| `GET` | `/api/profiles/:id` | — | `{ data: CandidateProfile }` |
+| `GET` | `/api/analyses` | `?profileId=uuid&limit=1..100` | `{ data: AnalysisListItem[] }` |
+| `POST` | `/api/analyses` | `{ profileId, text, sourceUrl? }` | `201 { data: StoredAnalysis }` |
+| `GET` | `/api/analyses/:id` | — | `{ data: StoredAnalysis }` |
+
+Errors share one shape — `{ error: { code, message, issues?: [{ path, message }] } }` — with `400` (bad JSON / id), `404`, `422` (validation, per-field issues) and `429` (LLM rate limit: 10 per IP per hour). All schemas live in `packages/shared/src/schemas.ts`.
 
 ## Run locally
 
 ```bash
 pnpm install
-pnpm typecheck
-pnpm test
-cp .env.example .env   # DATABASE_URL, ANTHROPIC_API_KEY
-pnpm --filter @matchflow/db db:migrate
+pnpm --filter @matchflow/web dev            # http://localhost:3000, demo mode
 ```
 
-Модель по умолчанию — `claude-opus-5-5`; переопределяется через `MATCHFLOW_MODEL`.
+```bash
+pnpm --filter @matchflow/mobile start       # Expo Go / simulator / press "w" for web
+```
+
+Set `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) to the web app's address — your LAN IP when using Expo Go on a phone.
+
+**With Claude and Postgres** (copy `.env.example` → `apps/web/.env.local`):
+
+```bash
+pnpm --filter @matchflow/db db:migrate
+pnpm --filter @matchflow/db db:seed         # demo profile with a fixed id
+```
+
+| Variable | Effect |
+|---|---|
+| `ANTHROPIC_API_KEY` | switches from the offline analyzer to Claude |
+| `MATCHFLOW_MODEL` | optional, defaults to `claude-opus-5-5` |
+| `DATABASE_URL` | switches from in-memory storage to Postgres (Neon) |
+| `MATCH_WEBHOOK_URL` | optional, receives `match.high` events |
+
+**Checks** (the same ones CI runs):
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+## Deploy
+
+Two Vercel projects from the same repository:
+
+1. **Web** — Root Directory `apps/web` (config in `apps/web/vercel.json`). Add the env vars above; without them the deploy runs in demo mode.
+2. **Mobile web preview** — Root Directory `apps/mobile` (static Expo Web export, `apps/mobile/vercel.json`). Set `EXPO_PUBLIC_API_URL` to the web deployment's URL.
+
+## Testing
+
+| Package | What is tested |
+|---|---|
+| `shared` | skill normalisation and aliases |
+| `ai` | every scoring rule; pipeline with mocked Claude (happy path, weak match, webhook failure, invalid model output, unknown profile); the agent's full tool-call chain; the offline analyzer on all demo vacancies |
+| `db` | migrations on a real Postgres (PGlite) incl. constraints; in-memory store |
+| `web` | route handlers end to end (201/400/404/422, CORS), rate limiter, skill-gap stats |
+| `mobile` | API client fallback rules and contract validation, swipe decision thresholds |
+
+UI flows (form → analysis page, swipe → shortlist → detail → letter) were verified in Chromium with Playwright at desktop and iPhone viewports; the screenshots above come from those runs.
 
 ## Code Review & AI Refactoring Log
 
-Случаи, где сгенерированный ИИ код пришлось исправлять на ревью. Каждый пункт ссылается на коммит.
+This project was built with Claude Code. Generated code was reviewed against the checklist in [`CLAUDE.md`](CLAUDE.md); these are real findings, each fixed in its own commit.
 
-| # | Что сгенерировал ИИ | Почему плохо | Исправление |
+| # | What the AI generated | Why it was wrong | Fix |
 |---|---|---|---|
-| 1 | _TBD_ | | |
+| 1 | `scoreTone` and recommendation labels inside `apps/web/lib/format.ts` | The mobile client needs identical colour rules; copying them lets the clients drift (checklist item 1) | Moved to `packages/shared/src/presentation.ts` — [`8b9899b`](../../commit/8b9899b) |
+| 2 | The high-match webhook payload built twice (pipeline and agent); `runMatchAgent` declaring its own `{ profileId; text; sourceUrl? }` type | Duplicated contract logic, and a hand-written type next to the shared `VacancyInput` | One `notifyHighMatch` builder; agent takes `VacancyInput` — [`2717ed9`](../../commit/2717ed9) |
+| 3 | Swipe gestures created inline on every render; `runOnJS` from Reanimated | `GestureDetector` re-attached handlers on each parent update; `runOnJS` is deprecated in Reanimated 4 — API recalled from pre-4.x training data | `useMemo` for gestures, `scheduleOnRN` from `react-native-worklets` — [`c2889ea`](../../commit/c2889ea) |
+| 4 | `POST /api/analyses` calling Claude with no limit | A public demo link could spend the API budget | Per-IP limit for LLM mode only, `429` + `Retry-After` — [`bcd7bd2`](../../commit/bcd7bd2) |
+
+Caught before commit, by tests or by looking at the running app:
+
+- **Sentence splitter broke on abbreviations.** `"Deutsch (mind. B2)"` was split after `mind.`, so the language requirement was lost and the score dropped from 81 to 76. Found by the offline-analyzer test; fixed with an abbreviation-aware boundary regex (`packages/ai/src/offline.ts`).
+- **NativeWind silently ignored `className` on `SafeAreaView`.** It is not a core component, so the feed lost its padding and the buttons were cut off. Spotted in an iPhone-viewport screenshot; replaced with `View` + `useSafeAreaInsets`.
+- **Dashboard overflowed by 268 px at 390 px width.** A grid item with a wide table needs `min-w-0`. Found by an automated `scrollWidth` check.
+
+## Known limitations
+
+- The offline analyzer is a keyword/rule engine for demo purposes; real extraction quality comes from Claude.
+- The rate limiter is in-memory (per server instance). Production would use Redis or an edge limiter.
+- Single user: no auth; profiles are created via the API or the seed script.
+- Mobile ships a light theme only; NativeWind v5 is a release candidate.
+- Vacancy text is user input inside the prompt. Prompt injection can at worst distort the extracted facts: output is schema-validated and the score is computed in code.
