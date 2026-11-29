@@ -1,6 +1,6 @@
 # MatchFlow AI
 
-**Paste a job posting → get a typed breakdown of its requirements, a deterministic match score against your profile, the skills you're missing, red flags, and a German cover letter (Anschreiben) — on the web and on your phone.** Strong matches (≥ 80) trigger a webhook (Telegram bot, n8n, Zapier).
+**Paste a job posting → get a typed breakdown of its requirements, a deterministic match score against your profile, the skills you're missing, red flags, and a German cover letter (Anschreiben) — on the web and on your phone, in English or German.** Strong matches (≥ 80) trigger a webhook (Telegram bot, n8n, Zapier).
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
@@ -12,17 +12,33 @@
 
 > Without `ANTHROPIC_API_KEY` / `DATABASE_URL` the app runs in an explicit **demo mode**: a rule-based analyzer and in-memory storage, seeded with three sample vacancies. A banner says so — no output is passed off as LLM-generated.
 
-![Web dashboard](docs/screenshots/web-dashboard.png)
+![Dashboard with the what-if simulator on: adding Python and German C1 re-scores every vacancy](docs/screenshots/web-dashboard.png)
 
-![Mobile: swipe feed, swipe in progress, skill breakdown, Anschreiben preview](docs/screenshots/mobile-screens.png)
+![Board view in German, dark theme](docs/screenshots/web-board-de-dark.png)
+
+![Mobile: German feed, swipe to shortlist, skill breakdown, letter in du form](docs/screenshots/mobile-screens.png)
 
 <details>
-<summary>More screenshots</summary>
+<summary>Analysis page, pipeline trace and the DIN 5008 letter</summary>
 
-![Analysis detail](docs/screenshots/web-analysis.png)
-![New analysis form](docs/screenshots/web-new.png)
+![Analysis with the score formula expanded](docs/screenshots/web-analysis.png)
+![New analysis with presets and pipeline trace](docs/screenshots/web-new.png)
+
+Sample export: [`docs/anschreiben-din5008.pdf`](docs/anschreiben-din5008.pdf)
 
 </details>
+
+## Features
+
+| | Web | Mobile |
+|---|---|---|
+| Analyse a posting: requirements, score, verdict, red flags, letter | ✓ (3 German presets, live pipeline trace with real per-step ms) | — |
+| Application pipeline: To review → Shortlisted → Applied / Skipped | Table and Board, one-click moves | Swipe right / left |
+| Same statuses on both clients | ✓ | ✓ (`PATCH /api/analyses/:id`) |
+| What-if simulator: toggle or add skills, switch German B2/C1, see scores and KPIs change | ✓ | — |
+| Score formula, raw extracted JSON, webhook payload preview + test send | ✓ | — |
+| Anschreiben in classic **Sie** or modern **du** form | ✓ copy, PDF export (DIN 5008 Form B) | ✓ copy |
+| English / German UI, light / dark theme | ✓ / ✓ | ✓ / light only |
 
 ## Stack
 
@@ -76,7 +92,7 @@ vacancy text ─► Analyzer.extract ─► scoreMatch ─► Analyzer.writeLett
 
 **Design decisions worth reviewing**
 
-- **The model extracts facts; code computes the score.** `scoreMatch` is a pure function with fixed weights — must-have 70, nice-to-have 15, languages (CEFR) 10, seniority 5, red flags up to −15. A hallucination cannot produce a 95 %, and every rule has a test.
+- **The model extracts facts; code computes the score.** `scoreMatch` (in `packages/shared`, so the browser can re-run it for the simulator and explain it in the formula view) is a pure function with fixed weights — must-have 70, nice-to-have 15, languages (CEFR) 10, seniority 5, red flags up to −15. A hallucination cannot produce a 95 %, and every rule has a test.
 - **Structured outputs everywhere.** Every LLM response is parsed against a schema from `packages/shared`; malformed output is an error, not a broken UI (tested with `MockLanguageModelV4`).
 - **Two orchestration modes.** `runMatchPipeline` is a code-driven workflow and the default for the API (predictable cost and latency). `runMatchAgent` lets Claude drive five tools (`get_candidate_profile → save_requirements → score_match → draft_cover_letter → notify_high_match`); typed results are collected from tool state, not parsed from the model's final text.
 - **Ports and adapters, not if-statements.** `Analyzer` (Claude / offline rules) and `AnalysisStore` (Postgres / in-memory) are interfaces, so demo mode, tests and production run the same pipeline.
@@ -93,10 +109,13 @@ vacancy text ─► Analyzer.extract ─► scoreMatch ─► Analyzer.writeLett
 | `POST` | `/api/profiles` | `CreateCandidateProfile` | `201 { data: CandidateProfile }` |
 | `GET` | `/api/profiles/:id` | — | `{ data: CandidateProfile }` |
 | `GET` | `/api/analyses` | `?profileId=uuid&limit=1..100` | `{ data: AnalysisListItem[] }` |
-| `POST` | `/api/analyses` | `{ profileId, text, sourceUrl? }` | `201 { data: StoredAnalysis }` |
+| `POST` | `/api/analyses` | `{ profileId, text, sourceUrl? }` | `201 { data: StoredAnalysis, trace }` |
 | `GET` | `/api/analyses/:id` | — | `{ data: StoredAnalysis }` |
+| `PATCH` | `/api/analyses/:id` | `{ status }` | `{ data: StoredAnalysis }` |
+| `GET` | `/api/analyses/:id/letter` | `?style=sie\|du` | `{ data: CoverLetter }` |
+| `POST` | `/api/analyses/:id/webhook-test` | — | `{ data: { mode: "live" \| "dry_run", delivered, payload } }` |
 
-Errors share one shape — `{ error: { code, message, issues?: [{ path, message }] } }` — with `400` (bad JSON / id), `404`, `422` (validation, per-field issues) and `429` (LLM rate limit: 10 per IP per hour). All schemas live in `packages/shared/src/schemas.ts`.
+Errors share one shape — `{ error: { code, message, issues?: [{ path, message }] } }` — with `400` (bad JSON / id), `404`, `409` (no letter for a skipped match, webhook below 80), `422` (validation, per-field issues) and `429` (LLM rate limit: 10 per IP per hour). Without `MATCH_WEBHOOK_URL` the webhook test is a dry run and says so. All schemas live in `packages/shared/src/schemas.ts`.
 
 ## Run locally
 
@@ -142,13 +161,13 @@ Two Vercel projects from the same repository:
 
 | Package | What is tested |
 |---|---|
-| `shared` | skill normalisation and aliases |
-| `ai` | every scoring rule; pipeline with mocked Claude (happy path, weak match, webhook failure, invalid model output, unknown profile); the agent's full tool-call chain; the offline analyzer on all demo vacancies |
+| `shared` | every scoring rule and the formula breakdown; skill normalisation |
+| `ai` | pipeline with mocked Claude (happy path, weak match, webhook failure, invalid model output, unknown profile); pipeline trace; the agent's full tool-call chain; the offline analyzer on demo vacancies and presets; Sie/du letters incl. German grammar checks |
 | `db` | migrations on a real Postgres (PGlite) incl. constraints; in-memory store |
-| `web` | route handlers end to end (201/400/404/422, CORS), rate limiter, skill-gap stats |
-| `mobile` | API client fallback rules and contract validation, swipe decision thresholds |
+| `web` | route handlers end to end (incl. status PATCH, letter styles, webhook dry run), KPIs, what-if simulation, rate limiter, mobile snapshot in sync with the web seed |
+| `mobile` | API client fallback rules, status sync, contract validation, swipe thresholds |
 
-UI flows (form → analysis page, swipe → shortlist → detail → letter) were verified in Chromium with Playwright at desktop and iPhone viewports; the screenshots above come from those runs.
+UI flows (presets → trace → analysis, simulator, board moves in EN/DE and light/dark, PDF export; on mobile: swipe → status visible to the web API → detail → du letter) were verified in Chromium with Playwright at desktop and iPhone viewports; the screenshots above come from those runs.
 
 ## Code Review & AI Refactoring Log
 
@@ -166,11 +185,16 @@ Caught before commit, by tests or by looking at the running app:
 - **Sentence splitter broke on abbreviations.** `"Deutsch (mind. B2)"` was split after `mind.`, so the language requirement was lost and the score dropped from 81 to 76. Found by the offline-analyzer test; fixed with an abbreviation-aware boundary regex (`packages/ai/src/offline.ts`).
 - **NativeWind silently ignored `className` on `SafeAreaView`.** It is not a core component, so the feed lost its padding and the buttons were cut off. Spotted in an iPhone-viewport screenshot; replaced with `View` + `useSafeAreaInsets`.
 - **Dashboard overflowed by 268 px at 390 px width.** A grid item with a wide table needs `min-w-0`. Found by an automated `scrollWidth` check.
+- **Board cards overflowed in four ~190 px columns.** Score and delta sat next to the title and pushed out of the card. Moved the score row above the title (screenshot review).
+- **A new array on every render fed a `useMemo`.** The mobile feed's `items` defeated memoisation of the review queue; `react-hooks/exhaustive-deps` flagged it.
+- **Generated German read as machine-made.** The demo letter said "Entwickelt seit…" (no subject), used the dative "wie ich der Agentur … unterstützen kann", repeated "vier Jahren" twice and greeted "Hallo KI-Software GmbH-Team". Fixed and pinned with tests.
 
 ## Known limitations
 
 - The offline analyzer is a keyword/rule engine for demo purposes; real extraction quality comes from Claude.
 - The rate limiter is in-memory (per server instance). Production would use Redis or an edge limiter.
 - Single user: no auth; profiles are created via the API or the seed script.
-- Mobile ships a light theme only; NativeWind v5 is a release candidate.
+- Mobile ships a light theme only; NativeWind v5 is a release candidate. The mobile app uses the system font; the web uses IBM Plex.
+- The what-if simulator is a client-side preview and is never saved. The du letter is written on demand and not stored.
+- PDF export goes through the browser's print dialog ("Save as PDF"), not a server-side renderer.
 - Vacancy text is user input inside the prompt. Prompt injection can at worst distort the extracted facts: output is schema-validated and the score is computed in code.

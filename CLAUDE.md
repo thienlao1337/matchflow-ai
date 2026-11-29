@@ -6,9 +6,9 @@ AI assistant that analyses job postings, scores them against a candidate profile
 
 | Path | Owns | May import |
 |---|---|---|
-| `packages/shared` | Zod schemas, inferred types, constants, skill normalisation | `zod` only |
+| `packages/shared` | Zod schemas, inferred types, scoring formula, skill normalisation, EN/DE domain words | `zod` only |
 | `packages/db` | Drizzle schema, migrations, repository functions | `shared` |
-| `packages/ai` | LLM calls, deterministic scoring, pipeline, agent, webhook | `shared` |
+| `packages/ai` | LLM calls, offline analyzer, pipeline, agent, webhook sending | `shared` |
 | `apps/web` | Next.js App Router: dashboard + REST API (`app/api/**/route.ts`) | all packages |
 | `apps/mobile` | Expo Router client | `shared` only — talks to `apps/web` over HTTP |
 
@@ -19,10 +19,11 @@ AI assistant that analyses job postings, scores them against a candidate profile
 - `strict: true`; **no `any`**, no `as unknown as` outside tests, no `@ts-ignore`. Use `unknown` + Zod parsing at boundaries.
 - **One source of truth for types**: every domain type is `z.infer<>` of a schema in `packages/shared`. Never redeclare a type in an app.
 - Validate every external input with Zod: request bodies, query params, env vars, LLM output (`Output.object({ schema })`), webhook payloads.
-- The LLM extracts facts; **scores are computed in code** (`packages/ai/src/scoring.ts`). Never ask the model for a number shown to users.
+- The LLM extracts facts; **scores are computed in code** (`packages/shared/src/scoring.ts`, also re-run in the browser for the what-if simulator). Never ask the model for a number shown to users.
 - Business logic needs Vitest tests next to the file (`*.test.ts`). LLM calls are tested with `MockLanguageModelV4` from `ai/test`, never against the real API.
 - React components ≤ 200 lines; extract hooks/subcomponents beyond that.
 - Mobile: Expo APIs change every SDK — check the installed package types or current docs, not memory. NativeWind only styles core components; wrap or pad third-party views manually.
+- UI copy lives in `apps/web/lib/i18n/{en,de}.ts` (and `apps/mobile/src/lib/i18n.tsx`); never hard-code user-facing strings. `de` is typed against `en`, so a missing key fails the build.
 - No secrets in code. Env vars: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `MATCHFLOW_MODEL` (optional), `MATCH_WEBHOOK_URL` (optional).
 - Schema changes: edit `packages/db/src/schema.ts`, then `pnpm --filter @matchflow/db db:generate`; never hand-edit generated SQL.
 
