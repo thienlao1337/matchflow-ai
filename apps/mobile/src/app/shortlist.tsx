@@ -4,7 +4,8 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { ScoreBadge } from "@/components/badges";
 import { ErrorState, Loading } from "@/components/states";
 import { api } from "@/lib/api";
-import { useDecisions } from "@/lib/decisions";
+import { useI18n } from "@/lib/i18n";
+import { useStatuses } from "@/lib/statuses";
 import { useResource } from "@/lib/use-resource";
 
 function Row({ item }: { item: AnalysisListItem }) {
@@ -24,11 +25,12 @@ function Row({ item }: { item: AnalysisListItem }) {
 
 export default function ShortlistScreen() {
   const { state, reload } = useResource("analyses", api.listAnalyses);
-  const { decisions } = useDecisions();
+  const { statusOf } = useStatuses();
+  const { t } = useI18n();
   if (state.status === "loading") return <Loading />;
   if (state.status === "error") return <ErrorState error={state.error} onRetry={reload} />;
 
-  const items = state.value.data.filter((i) => decisions.get(i.vacancyId) === "shortlist");
+  const items = state.value.data.filter((i) => statusOf(i) === "shortlisted");
   return (
     <FlatList
       className="flex-1 bg-bg"
@@ -37,7 +39,7 @@ export default function ShortlistScreen() {
       keyExtractor={(i) => i.vacancyId}
       renderItem={({ item }) => <Row item={item} />}
       ListEmptyComponent={
-        <Text className="pt-10 text-center text-muted">Swipe right on a vacancy to shortlist it.</Text>
+        <Text className="pt-10 text-center text-muted">{t.shortlistEmpty}</Text>
       }
     />
   );

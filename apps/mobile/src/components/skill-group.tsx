@@ -13,7 +13,7 @@ export function SkillGroup({ title, skills, kind }: { title: string; skills: str
   const s = STYLE[kind];
   return (
     <View className="gap-2">
-      <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{title}</Text>
+      <Text className="text-sm font-semibold text-muted">{title}</Text>
       <View className="flex-row flex-wrap gap-2">
         {skills.map((skill) => (
           <View key={skill} className={`rounded-lg px-3 py-1.5 ${s.chip}`}>

@@ -44,4 +44,23 @@ describe("api client", () => {
     const client = createApiClient({ baseUrl: "http://x", fetch: offline });
     await expect(client.getAnalysis("00000000-0000-4000-8000-000000000999")).rejects.toBeInstanceOf(ApiRequestError);
   });
+
+  it("sends status changes to the shared endpoint", async () => {
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({ data: { ...snapshot[0], status: "shortlisted" } }),
+    );
+    const client = createApiClient({ baseUrl: "http://x", fetch });
+    expect(await client.updateStatus("00000000-0000-4000-8000-000000000100", "shortlisted")).toEqual({
+      data: "shortlisted",
+      source: "api",
+    });
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe("http://x/api/analyses/00000000-0000-4000-8000-000000000100");
+    expect(init?.method).toBe("PATCH");
+  });
+
+  it("keeps status changes local when offline", async () => {
+    const client = createApiClient({ baseUrl: "http://x", fetch: offline });
+    expect(await client.updateStatus("any", "skipped")).toEqual({ data: "skipped", source: "demo" });
+  });
 });
