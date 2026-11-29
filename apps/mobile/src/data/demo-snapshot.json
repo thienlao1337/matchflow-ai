@@ -1,0 +1,187 @@
+[
+  {
+    "requirements": {
+      "title": "Mobile Developer React Native (m/w/d)",
+      "company": "HR-Tech Scale-up",
+      "location": "Frankfurt am Main",
+      "remotePolicy": "hybrid",
+      "seniority": "mid",
+      "mustHaveSkills": [
+        "Expo",
+        "Figma",
+        "TypeScript",
+        "React Native",
+        "React",
+        "REST-APIs"
+      ],
+      "niceToHaveSkills": [
+        "Next.js",
+        "Automatisierte Tests"
+      ],
+      "languages": [
+        {
+          "code": "de",
+          "level": "B2"
+        },
+        {
+          "code": "en",
+          "level": "B2"
+        }
+      ],
+      "salary": {
+        "min": 58000,
+        "max": 72000,
+        "currency": "EUR"
+      },
+      "salaryEstimate": "58.000–72.000 € brutto/Jahr (laut Anzeige)",
+      "redFlags": [],
+      "summary": "Wir entwickeln Apps für die Jobsuche mit über einer Million Nutzern."
+    },
+    "analysis": {
+      "matchScore": 81,
+      "matchedSkills": [
+        "Expo",
+        "Figma",
+        "TypeScript",
+        "React Native",
+        "React"
+      ],
+      "missingSkills": [
+        "REST-APIs"
+      ],
+      "matchedNiceToHave": [
+        "Next.js"
+      ],
+      "redFlags": [],
+      "salaryEstimate": "58.000–72.000 € brutto/Jahr (laut Anzeige)",
+      "recommendation": "apply"
+    },
+    "coverLetter": {
+      "language": "de",
+      "subject": "Bewerbung als Mobile Developer React Native (m/w/d)",
+      "body": "Sehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich Ihre Ausschreibung als Mobile Developer React Native (m/w/d) gelesen. Nach 4 Jahren in der Softwareentwicklung bringe ich fundierte Erfahrung mit Expo, Figma und TypeScript mit – genau die Schwerpunkte, die Sie in Ihrer Anzeige nennen.\n\nEntwickelt seit vier Jahren Web- und Mobile-Produkte mit React, Expo und Next.js; zuletzt KI-Funktionen mit LLM-APIs und strukturierten Ausgaben.\n\nMit REST-APIs habe ich bisher weniger gearbeitet; ich arbeite mich jedoch erfahrungsgemäß schnell in neue Technologien ein und würde diese Lücke in den ersten Wochen gezielt schließen.\n\nGerne überzeuge ich Sie in einem persönlichen Gespräch davon, wie ich der HR-Tech Scale-up unterstützen kann.\n\nMit freundlichen Grüßen\nAlex Muster"
+    },
+    "webhookSent": false,
+    "vacancyId": "00000000-0000-4000-8000-000000000100",
+    "profileId": "00000000-0000-4000-8000-000000000001",
+    "sourceUrl": "https://jobs.example.com/hr-tech-mobile",
+    "createdAt": "2026-11-29T09:00:00.000Z"
+  },
+  {
+    "requirements": {
+      "title": "AI Automation Engineer (m/w/d)",
+      "company": "Agentur für KI-Automatisierung",
+      "location": "Remote",
+      "remotePolicy": "remote",
+      "seniority": "mid",
+      "mustHaveSkills": [
+        "LLMs",
+        "TypeScript",
+        "Node.js",
+        "Python",
+        "n8n"
+      ],
+      "niceToHaveSkills": [
+        "Next.js",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "languages": [
+        {
+          "code": "en",
+          "level": "C1"
+        }
+      ],
+      "salary": null,
+      "salaryEstimate": "55.000–70.000 € brutto/Jahr (Schätzung)",
+      "redFlags": [
+        "Unbezahlter Probetag vor der Einstellung"
+      ],
+      "summary": "Du baust agentische Workflows mit LLMs für Mittelstandskunden."
+    },
+    "analysis": {
+      "matchScore": 67,
+      "matchedSkills": [
+        "LLMs",
+        "TypeScript",
+        "Node.js"
+      ],
+      "missingSkills": [
+        "Python",
+        "n8n"
+      ],
+      "matchedNiceToHave": [
+        "Next.js",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "redFlags": [
+        "Unbezahlter Probetag vor der Einstellung"
+      ],
+      "salaryEstimate": "55.000–70.000 € brutto/Jahr (Schätzung)",
+      "recommendation": "consider"
+    },
+    "coverLetter": {
+      "language": "de",
+      "subject": "Bewerbung als AI Automation Engineer (m/w/d)",
+      "body": "Sehr geehrte Damen und Herren,\n\nmit großem Interesse habe ich Ihre Ausschreibung als AI Automation Engineer (m/w/d) gelesen. Nach 4 Jahren in der Softwareentwicklung bringe ich fundierte Erfahrung mit LLMs, TypeScript und Node.js mit – genau die Schwerpunkte, die Sie in Ihrer Anzeige nennen.\n\nEntwickelt seit vier Jahren Web- und Mobile-Produkte mit React, Expo und Next.js; zuletzt KI-Funktionen mit LLM-APIs und strukturierten Ausgaben.\n\nMit Python habe ich bisher weniger gearbeitet; ich arbeite mich jedoch erfahrungsgemäß schnell in neue Technologien ein und würde diese Lücke in den ersten Wochen gezielt schließen.\n\nGerne überzeuge ich Sie in einem persönlichen Gespräch davon, wie ich der Agentur für KI-Automatisierung unterstützen kann.\n\nMit freundlichen Grüßen\nAlex Muster"
+    },
+    "webhookSent": false,
+    "vacancyId": "00000000-0000-4000-8000-000000000101",
+    "profileId": "00000000-0000-4000-8000-000000000001",
+    "sourceUrl": "https://jobs.example.com/ai-automation",
+    "createdAt": "2026-11-29T09:00:00.000Z"
+  },
+  {
+    "requirements": {
+      "title": "Senior Backend Developer Java (m/w/d)",
+      "company": "Softwarehaus",
+      "location": "Münster",
+      "remotePolicy": "onsite",
+      "seniority": "senior",
+      "mustHaveSkills": [
+        "PostgreSQL",
+        "Kubernetes",
+        "Java",
+        "Spring Boot",
+        "Kafka"
+      ],
+      "niceToHaveSkills": [
+        "Terraform",
+        "AWS"
+      ],
+      "languages": [
+        {
+          "code": "de",
+          "level": "C1"
+        }
+      ],
+      "salary": null,
+      "salaryEstimate": "70.000–90.000 € brutto/Jahr (Schätzung)",
+      "redFlags": [],
+      "summary": "Verhandlungssichere Deutschkenntnisse (C1) erforderlich."
+    },
+    "analysis": {
+      "matchScore": 17,
+      "matchedSkills": [
+        "PostgreSQL"
+      ],
+      "missingSkills": [
+        "Kubernetes",
+        "Java",
+        "Spring Boot",
+        "Kafka"
+      ],
+      "matchedNiceToHave": [],
+      "redFlags": [],
+      "salaryEstimate": "70.000–90.000 € brutto/Jahr (Schätzung)",
+      "recommendation": "skip"
+    },
+    "coverLetter": null,
+    "webhookSent": false,
+    "vacancyId": "00000000-0000-4000-8000-000000000102",
+    "profileId": "00000000-0000-4000-8000-000000000001",
+    "sourceUrl": "https://jobs.example.com/backend-sql",
+    "createdAt": "2026-11-29T09:00:00.000Z"
+  }
+]

@@ -1,0 +1,22 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/* Same tokens as apps/web/app/globals.css (light theme). */
+@theme {
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0f0ec;
+  --color-border: #e4e4de;
+  --color-text: #17171a;
+  --color-muted: #6b6b73;
+  --color-accent: #4f46e5;
+  --color-accent-fg: #ffffff;
+  --color-good: #15803d;
+  --color-good-bg: #dcfce7;
+  --color-warn: #b45309;
+  --color-warn-bg: #fef3c7;
+  --color-bad: #b91c1c;
+  --color-bad-bg: #fee2e2;
+}
