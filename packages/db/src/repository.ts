@@ -1,14 +1,16 @@
 import type {
-  AnalysisResult,
+  AnalysisListItem,
+  AnalysisStore,
   CandidateProfile,
-  CreateCandidateProfile,
-  VacancyInput,
+  StoredAnalysis,
+  VacancyRequirements,
 } from "@matchflow/shared";
 import { desc, eq } from "drizzle-orm";
 import type { Database } from "./client";
 import { analyses, profiles, vacancies } from "./schema";
 
 type ProfileRow = typeof profiles.$inferSelect;
+type AnalysisRow = typeof analyses.$inferSelect;
 
 function toProfile(row: ProfileRow): CandidateProfile {
   return {
@@ -26,14 +28,43 @@ function toProfile(row: ProfileRow): CandidateProfile {
   };
 }
 
-export function createRepository(db: Database) {
+function toStored(
+  vacancy: { id: string; sourceUrl: string | null; requirements: VacancyRequirements },
+  row: AnalysisRow,
+): StoredAnalysis {
   return {
-    async getProfile(id: string): Promise<CandidateProfile | null> {
+    vacancyId: vacancy.id,
+    profileId: row.profileId,
+    sourceUrl: vacancy.sourceUrl,
+    requirements: vacancy.requirements,
+    analysis: {
+      matchScore: row.matchScore,
+      matchedSkills: row.matchedSkills,
+      missingSkills: row.missingSkills,
+      matchedNiceToHave: row.matchedNiceToHave,
+      redFlags: row.redFlags,
+      salaryEstimate: row.salaryEstimate,
+      recommendation: row.recommendation,
+    },
+    coverLetter: row.coverLetter,
+    webhookSent: row.webhookSentAt !== null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export function createRepository(db: Database): AnalysisStore {
+  return {
+    async listProfiles() {
+      const rows = await db.select().from(profiles).orderBy(desc(profiles.createdAt));
+      return rows.map(toProfile);
+    },
+
+    async getProfile(id) {
       const [row] = await db.select().from(profiles).where(eq(profiles.id, id)).limit(1);
       return row ? toProfile(row) : null;
     },
 
-    async createProfile(input: CreateCandidateProfile): Promise<CandidateProfile> {
+    async createProfile(input) {
       const [row] = await db.insert(profiles).values(input).returning();
       if (!row) throw new Error("Insert into profiles returned no row");
       return toProfile(row);
@@ -43,10 +74,11 @@ export function createRepository(db: Database) {
      * neon-http has no interactive transactions; db.batch() sends both inserts
      * in one round trip and runs them atomically.
      */
-    async saveAnalysis(input: VacancyInput, result: AnalysisResult, sentAt: Date | null) {
+    async saveAnalysis(input, result) {
       const vacancyId = crypto.randomUUID();
       const { requirements, analysis, coverLetter } = result;
-      await db.batch([
+      const now = new Date();
+      const [, inserted] = await db.batch([
         db.insert(vacancies).values({
           id: vacancyId,
           profileId: input.profileId,
@@ -56,27 +88,33 @@ export function createRepository(db: Database) {
           company: requirements.company,
           requirements,
         }),
-        db.insert(analyses).values({
-          vacancyId,
-          profileId: input.profileId,
-          ...analysis,
-          coverLetter,
-          webhookSentAt: result.webhookSent ? sentAt : null,
-        }),
+        db
+          .insert(analyses)
+          .values({
+            vacancyId,
+            profileId: input.profileId,
+            ...analysis,
+            coverLetter,
+            webhookSentAt: result.webhookSent ? now : null,
+          })
+          .returning(),
       ]);
-      return { vacancyId };
+      const row = inserted[0];
+      if (!row) throw new Error("Insert into analyses returned no row");
+      return toStored({ id: vacancyId, sourceUrl: input.sourceUrl ?? null, requirements }, row);
     },
 
-    /** Dashboard list: latest analyses for a profile, newest first. */
-    async listAnalyses(profileId: string, limit = 50) {
-      return db
+    async listAnalyses(profileId, limit = 50): Promise<AnalysisListItem[]> {
+      const rows = await db
         .select({
           vacancyId: vacancies.id,
           title: vacancies.title,
           company: vacancies.company,
+          requirements: vacancies.requirements,
           sourceUrl: vacancies.sourceUrl,
           matchScore: analyses.matchScore,
           recommendation: analyses.recommendation,
+          matchedSkills: analyses.matchedSkills,
           missingSkills: analyses.missingSkills,
           createdAt: analyses.createdAt,
         })
@@ -85,15 +123,20 @@ export function createRepository(db: Database) {
         .where(eq(analyses.profileId, profileId))
         .orderBy(desc(analyses.createdAt))
         .limit(limit);
+      return rows.map(({ requirements, createdAt, ...r }) => ({
+        ...r,
+        location: requirements.location,
+        createdAt: createdAt.toISOString(),
+      }));
     },
 
-    async getAnalysis(vacancyId: string) {
-      return db.query.vacancies.findFirst({
+    async getAnalysis(vacancyId) {
+      const vacancy = await db.query.vacancies.findFirst({
         where: eq(vacancies.id, vacancyId),
         with: { analysis: true },
       });
+      if (!vacancy?.analysis) return null;
+      return toStored(vacancy, vacancy.analysis);
     },
   };
 }
-
-export type Repository = ReturnType<typeof createRepository>;

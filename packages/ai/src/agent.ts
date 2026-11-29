@@ -6,7 +6,7 @@ import {
   type MatchAnalysis,
   type VacancyRequirements,
 } from "@matchflow/shared";
-import { generateText, stepCountIs, tool } from "ai";
+import { generateText, stepCountIs, tool, type LanguageModel } from "ai";
 import { z } from "zod";
 import { generateCoverLetter } from "./cover-letter";
 import { ProfileNotFoundError, type PipelineDeps } from "./pipeline";
@@ -36,8 +36,10 @@ export interface AgentRun extends AnalysisResult {
  * Tool results are captured in closure state so the caller gets typed data
  * regardless of what the model writes in its final message.
  */
+export type AgentDeps = Omit<PipelineDeps, "analyzer"> & { model: LanguageModel };
+
 export async function runMatchAgent(
-  deps: PipelineDeps,
+  deps: AgentDeps,
   input: { profileId: string; text: string; sourceUrl?: string },
 ): Promise<AgentRun> {
   const state: {

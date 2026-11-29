@@ -4,14 +4,12 @@ import {
   type CandidateProfile,
   type VacancyInput,
 } from "@matchflow/shared";
-import type { LanguageModel } from "ai";
-import { generateCoverLetter } from "./cover-letter";
-import { extractRequirements } from "./extract";
+import type { Analyzer } from "./analyzer";
 import { scoreMatch } from "./scoring";
 import { sendHighMatchWebhook, type FetchLike } from "./webhook";
 
 export interface PipelineDeps {
-  model: LanguageModel;
+  analyzer: Analyzer;
   loadProfile: (id: string) => Promise<CandidateProfile | null>;
   webhookUrl?: string;
   fetch?: FetchLike;
@@ -36,7 +34,7 @@ export async function runMatchPipeline(
 ): Promise<AnalysisResult> {
   const [profile, requirements] = await Promise.all([
     deps.loadProfile(input.profileId),
-    extractRequirements(deps.model, input.text),
+    deps.analyzer.extract(input.text),
   ]);
   if (!profile) throw new ProfileNotFoundError(input.profileId);
 
@@ -44,7 +42,7 @@ export async function runMatchPipeline(
   const coverLetter =
     analysis.recommendation === "skip"
       ? null
-      : await generateCoverLetter(deps.model, profile, requirements, analysis);
+      : await deps.analyzer.writeLetter(profile, requirements, analysis);
 
   let webhookSent = false;
   if (deps.webhookUrl && analysis.matchScore >= HIGH_MATCH_THRESHOLD) {

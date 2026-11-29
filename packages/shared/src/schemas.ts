@@ -144,3 +144,38 @@ export const HighMatchWebhookPayloadSchema = z.object({
   sentAt: z.iso.datetime(),
 });
 export type HighMatchWebhookPayload = z.infer<typeof HighMatchWebhookPayloadSchema>;
+
+// ---------------------------------------------------------------------------
+// Persisted views (JSON-safe: dates are ISO strings, so web and mobile share them)
+// ---------------------------------------------------------------------------
+
+export const StoredAnalysisSchema = AnalysisResultSchema.extend({
+  vacancyId: z.uuid(),
+  profileId: z.uuid(),
+  sourceUrl: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type StoredAnalysis = z.infer<typeof StoredAnalysisSchema>;
+
+export const AnalysisListItemSchema = z.object({
+  vacancyId: z.uuid(),
+  title: z.string(),
+  company: z.string(),
+  location: z.string(),
+  sourceUrl: z.string().nullable(),
+  matchScore: z.number().int().min(0).max(100),
+  recommendation: RecommendationSchema,
+  matchedSkills: z.array(z.string()),
+  missingSkills: z.array(z.string()),
+  createdAt: z.iso.datetime(),
+});
+export type AnalysisListItem = z.infer<typeof AnalysisListItemSchema>;
+
+export const ApiErrorSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+  }),
+});
+export type ApiError = z.infer<typeof ApiErrorSchema>;

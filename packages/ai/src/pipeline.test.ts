@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { profile, requirements, scriptedModel } from "./__fixtures__";
+import { createLlmAnalyzer } from "./analyzer";
 import { ProfileNotFoundError, runMatchPipeline } from "./pipeline";
 
 const letter = { language: "de", subject: "Bewerbung als Mobile Developer", body: "Sehr geehrte Damen und Herren, ..." };
@@ -12,7 +13,7 @@ describe("runMatchPipeline", () => {
     const fetch = vi.fn(async () => new Response(null, { status: 200 }));
 
     const result = await runMatchPipeline(
-      { model, loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch, now: fixedNow },
+      { analyzer: createLlmAnalyzer(model), loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch, now: fixedNow },
       { profileId: profile.id, text: vacancyText, sourceUrl: "https://jobs.example.com/1" },
     );
 
@@ -40,7 +41,7 @@ describe("runMatchPipeline", () => {
     const fetch = vi.fn();
 
     const result = await runMatchPipeline(
-      { model, loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch },
+      { analyzer: createLlmAnalyzer(model), loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch },
       { profileId: profile.id, text: vacancyText },
     );
 
@@ -57,7 +58,7 @@ describe("runMatchPipeline", () => {
       throw new Error("ECONNREFUSED");
     });
     const result = await runMatchPipeline(
-      { model, loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch },
+      { analyzer: createLlmAnalyzer(model), loadProfile: async () => profile, webhookUrl: "https://hooks.example.com/x", fetch },
       { profileId: profile.id, text: vacancyText },
     );
     expect(result.webhookSent).toBe(false);
@@ -67,14 +68,14 @@ describe("runMatchPipeline", () => {
   it("rejects model output that does not match the schema", async () => {
     const model = scriptedModel([{ text: JSON.stringify({ title: "only a title" }) }]);
     await expect(
-      runMatchPipeline({ model, loadProfile: async () => profile }, { profileId: profile.id, text: vacancyText }),
+      runMatchPipeline({ analyzer: createLlmAnalyzer(model), loadProfile: async () => profile }, { profileId: profile.id, text: vacancyText }),
     ).rejects.toThrow();
   });
 
   it("throws ProfileNotFoundError for an unknown profile", async () => {
     const model = scriptedModel([{ text: JSON.stringify(requirements) }]);
     await expect(
-      runMatchPipeline({ model, loadProfile: async () => null }, { profileId: profile.id, text: vacancyText }),
+      runMatchPipeline({ analyzer: createLlmAnalyzer(model), loadProfile: async () => null }, { profileId: profile.id, text: vacancyText }),
     ).rejects.toBeInstanceOf(ProfileNotFoundError);
   });
 });
