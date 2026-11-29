@@ -1,0 +1,40 @@
+# MatchFlow AI — rules for Claude Code
+
+AI assistant that analyses job postings, scores them against a candidate profile and drafts a German cover letter (Anschreiben). TypeScript end-to-end, pnpm + Turborepo monorepo.
+
+## Layout
+
+| Path | Owns | May import |
+|---|---|---|
+| `packages/shared` | Zod schemas, inferred types, constants, skill normalisation | `zod` only |
+| `packages/db` | Drizzle schema, migrations, repository functions | `shared` |
+| `packages/ai` | LLM calls, deterministic scoring, pipeline, agent, webhook | `shared` |
+| `apps/web` | Next.js App Router: dashboard + REST API (`app/api/**/route.ts`) | all packages |
+| `apps/mobile` | Expo Router client | `shared` only — talks to `apps/web` over HTTP |
+
+`packages/ai` must not import `packages/db`: persistence is injected (`loadProfile`), so the pipeline stays unit-testable without a database.
+
+## Hard rules
+
+- `strict: true`; **no `any`**, no `as unknown as` outside tests, no `@ts-ignore`. Use `unknown` + Zod parsing at boundaries.
+- **One source of truth for types**: every domain type is `z.infer<>` of a schema in `packages/shared`. Never redeclare a type in an app.
+- Validate every external input with Zod: request bodies, query params, env vars, LLM output (`Output.object({ schema })`), webhook payloads.
+- The LLM extracts facts; **scores are computed in code** (`packages/ai/src/scoring.ts`). Never ask the model for a number shown to users.
+- Business logic needs Vitest tests next to the file (`*.test.ts`). LLM calls are tested with `MockLanguageModelV4` from `ai/test`, never against the real API.
+- React components ≤ 200 lines; extract hooks/subcomponents beyond that.
+- No secrets in code. Env vars: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `MATCHFLOW_MODEL` (optional), `MATCH_WEBHOOK_URL` (optional).
+- Schema changes: edit `packages/db/src/schema.ts`, then `pnpm --filter @matchflow/db db:generate`; never hand-edit generated SQL.
+
+## Before you say "done"
+
+```bash
+pnpm typecheck && pnpm test
+```
+
+## Review checklist (apply to AI-generated diffs)
+
+1. Did a type get duplicated instead of imported from `@matchflow/shared`?
+2. Is any external data used before Zod parsing?
+3. Can a failing side effect (webhook, letter generation) break the main result?
+4. Unnecessary re-renders: unstable props/callbacks in lists, state that should be derived.
+5. Is there a test for the new branch?

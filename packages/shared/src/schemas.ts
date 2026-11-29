@@ -1,0 +1,146 @@
+import { z } from "zod";
+
+/** Seniority levels used across profile, vacancy and analysis. */
+export const SeniorityLevelSchema = z.enum(["intern", "junior", "mid", "senior", "lead"]);
+export type SeniorityLevel = z.infer<typeof SeniorityLevelSchema>;
+
+export const RemotePolicySchema = z.enum(["onsite", "hybrid", "remote", "unknown"]);
+export type RemotePolicy = z.infer<typeof RemotePolicySchema>;
+
+/** CEFR language level, e.g. German B2. */
+export const LanguageLevelSchema = z.enum(["A1", "A2", "B1", "B2", "C1", "C2", "native"]);
+export type LanguageLevel = z.infer<typeof LanguageLevelSchema>;
+
+export const LanguageSkillSchema = z.object({
+  /** ISO 639-1 code: "de", "en", ... */
+  code: z.string().length(2),
+  level: LanguageLevelSchema,
+});
+export type LanguageSkill = z.infer<typeof LanguageSkillSchema>;
+
+export const SalaryRangeSchema = z.object({
+  min: z.number().int().nonnegative(),
+  max: z.number().int().nonnegative(),
+  currency: z.string().length(3).default("EUR"),
+});
+export type SalaryRange = z.infer<typeof SalaryRangeSchema>;
+
+// ---------------------------------------------------------------------------
+// Candidate profile
+// ---------------------------------------------------------------------------
+
+export const CandidateSkillSchema = z.object({
+  name: z.string().min(1),
+  /** Self-assessed proficiency, 1 (basic) to 5 (expert). */
+  level: z.number().int().min(1).max(5),
+  years: z.number().nonnegative().optional(),
+});
+export type CandidateSkill = z.infer<typeof CandidateSkillSchema>;
+
+export const CandidateProfileSchema = z.object({
+  id: z.uuid(),
+  fullName: z.string().min(1),
+  headline: z.string().min(1),
+  location: z.string().min(1),
+  seniority: SeniorityLevelSchema,
+  yearsOfExperience: z.number().nonnegative(),
+  skills: z.array(CandidateSkillSchema).min(1),
+  languages: z.array(LanguageSkillSchema),
+  remotePreference: RemotePolicySchema,
+  desiredSalary: SalaryRangeSchema.optional(),
+  /** Short free-text summary used to personalise the cover letter. */
+  about: z.string().max(2000).default(""),
+});
+export type CandidateProfile = z.infer<typeof CandidateProfileSchema>;
+
+export const CreateCandidateProfileSchema = CandidateProfileSchema.omit({ id: true });
+export type CreateCandidateProfile = z.infer<typeof CreateCandidateProfileSchema>;
+
+// ---------------------------------------------------------------------------
+// Vacancy
+// ---------------------------------------------------------------------------
+
+/** What the user submits: raw vacancy text, optionally with its source URL. */
+export const VacancyInputSchema = z.object({
+  profileId: z.uuid(),
+  text: z.string().min(50, "Vacancy text is too short to analyse").max(30_000),
+  sourceUrl: z.url().optional(),
+});
+export type VacancyInput = z.infer<typeof VacancyInputSchema>;
+
+/**
+ * What the LLM extracts from a vacancy text. Kept deliberately flat and free of
+ * numeric range constraints so it maps cleanly onto provider structured-output
+ * JSON Schema support; ranges are validated in code afterwards.
+ */
+export const VacancyRequirementsSchema = z.object({
+  title: z.string().describe("Job title as written in the posting"),
+  company: z.string().describe("Hiring company, or 'unknown'"),
+  location: z.string().describe("City/country, or 'unknown'"),
+  remotePolicy: RemotePolicySchema,
+  seniority: SeniorityLevelSchema.describe("Best guess of the expected seniority"),
+  mustHaveSkills: z
+    .array(z.string())
+    .describe("Hard requirements: technologies/skills explicitly required"),
+  niceToHaveSkills: z
+    .array(z.string())
+    .describe("Optional skills: 'nice to have', 'von Vorteil', 'wünschenswert'"),
+  languages: z.array(LanguageSkillSchema).describe("Required spoken languages"),
+  salary: SalaryRangeSchema.nullable().describe("Salary range if stated, otherwise null"),
+  salaryEstimate: z
+    .string()
+    .describe("Short human-readable salary estimate for this role in its market"),
+  redFlags: z
+    .array(z.string())
+    .describe("Warning signs: unrealistic requirements, unpaid trial work, vague tasks, etc."),
+  summary: z.string().describe("Two-sentence summary of the role"),
+});
+export type VacancyRequirements = z.infer<typeof VacancyRequirementsSchema>;
+
+// ---------------------------------------------------------------------------
+// Analysis
+// ---------------------------------------------------------------------------
+
+export const RecommendationSchema = z.enum(["apply", "consider", "skip"]);
+export type Recommendation = z.infer<typeof RecommendationSchema>;
+
+export const MatchAnalysisSchema = z.object({
+  matchScore: z.number().int().min(0).max(100),
+  matchedSkills: z.array(z.string()),
+  missingSkills: z.array(z.string()),
+  matchedNiceToHave: z.array(z.string()),
+  redFlags: z.array(z.string()),
+  salaryEstimate: z.string(),
+  recommendation: RecommendationSchema,
+});
+export type MatchAnalysis = z.infer<typeof MatchAnalysisSchema>;
+
+export const CoverLetterSchema = z.object({
+  language: z.literal("de"),
+  subject: z.string().describe("Betreffzeile, e.g. 'Bewerbung als Frontend Developer (m/w/d)'"),
+  body: z.string().describe("Full Anschreiben body in German, formal 'Sie', 180-280 words"),
+});
+export type CoverLetter = z.infer<typeof CoverLetterSchema>;
+
+export const AnalysisResultSchema = z.object({
+  requirements: VacancyRequirementsSchema,
+  analysis: MatchAnalysisSchema,
+  coverLetter: CoverLetterSchema.nullable(),
+  webhookSent: z.boolean(),
+});
+export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
+
+// ---------------------------------------------------------------------------
+// Webhook
+// ---------------------------------------------------------------------------
+
+export const HighMatchWebhookPayloadSchema = z.object({
+  event: z.literal("match.high"),
+  profileId: z.uuid(),
+  vacancyTitle: z.string(),
+  company: z.string(),
+  matchScore: z.number().int().min(0).max(100),
+  sourceUrl: z.url().optional(),
+  sentAt: z.iso.datetime(),
+});
+export type HighMatchWebhookPayload = z.infer<typeof HighMatchWebhookPayloadSchema>;
