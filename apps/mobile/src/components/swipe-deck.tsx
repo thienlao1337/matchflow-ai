@@ -1,15 +1,16 @@
 import type { AnalysisListItem } from "@matchflow/shared";
 import * as Haptics from "expo-haptics";
+import { useMemo } from "react";
 import { Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   interpolate,
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { decideSwipe } from "@/lib/swipe";
 import { AnalysisCard } from "./analysis-card";
 
@@ -45,29 +46,32 @@ function TopCard({ item, onDecide, onOpen }: { item: AnalysisListItem } & Omit<P
   const x = useSharedValue(0);
   const y = useSharedValue(0);
 
-  const finish = (decision: Decision) => {
-    if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    onDecide(item.vacancyId, decision);
-  };
-
-  const pan = Gesture.Pan()
-    .activeOffsetX([-12, 12])
-    .onUpdate((e) => {
-      x.value = e.translationX;
-      y.value = e.translationY * 0.2;
-    })
-    .onEnd((e) => {
-      const decision = decideSwipe(e.translationX, e.velocityX, width);
-      if (decision === "reset") {
-        x.value = withSpring(0);
-        y.value = withSpring(0);
-        return;
-      }
-      const target = (decision === "shortlist" ? 1 : -1) * width * 1.5;
-      x.value = withTiming(target, { duration: 220 }, () => runOnJS(finish)(decision));
-    });
-
-  const tap = Gesture.Tap().onEnd(() => runOnJS(onOpen)(item.vacancyId));
+  // Gesture objects are memoised: recreating them every render makes
+  // GestureDetector re-attach native handlers on each parent update.
+  const gesture = useMemo(() => {
+    const finish = (decision: Decision) => {
+      if (Platform.OS !== "web") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onDecide(item.vacancyId, decision);
+    };
+    const pan = Gesture.Pan()
+      .activeOffsetX([-12, 12])
+      .onUpdate((e) => {
+        x.value = e.translationX;
+        y.value = e.translationY * 0.2;
+      })
+      .onEnd((e) => {
+        const decision = decideSwipe(e.translationX, e.velocityX, width);
+        if (decision === "reset") {
+          x.value = withSpring(0);
+          y.value = withSpring(0);
+          return;
+        }
+        const target = (decision === "shortlist" ? 1 : -1) * width * 1.5;
+        x.value = withTiming(target, { duration: 220 }, () => scheduleOnRN(finish, decision));
+      });
+    const tap = Gesture.Tap().onEnd(() => scheduleOnRN(onOpen, item.vacancyId));
+    return Gesture.Exclusive(pan, tap);
+  }, [item.vacancyId, onDecide, onOpen, width, x, y]);
 
   const cardStyle = useAnimatedStyle(() => ({
     transform: [
@@ -80,7 +84,7 @@ function TopCard({ item, onDecide, onOpen }: { item: AnalysisListItem } & Omit<P
   const nopeStyle = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [-width * 0.3, 0], [1, 0], "clamp") }));
 
   return (
-    <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
+    <GestureDetector gesture={gesture}>
       <Animated.View style={[{ position: "absolute", inset: 0 }, cardStyle]}>
         <AnalysisCard item={item} />
         <Stamp style={likeStyle} label="SHORTLIST" className="left-6 border-good" textClass="text-good" />
