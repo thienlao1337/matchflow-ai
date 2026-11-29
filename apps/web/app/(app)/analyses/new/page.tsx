@@ -1,21 +1,23 @@
-import { NewAnalysisForm } from "@/components/new-analysis-form";
+import { NewAnalysisForm } from "@/components/new-analysis/new-analysis-form";
 import { Card } from "@/components/ui/card";
-import { resolveProfileId } from "@/lib/services";
+import { getServerI18n } from "@/lib/i18n/server";
+import { getServices, resolveProfileId } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewAnalysisPage() {
-  const profileId = await resolveProfileId();
+  const [{ t }, { analyzer }, profileId] = await Promise.all([getServerI18n(), getServices(), resolveProfileId()]);
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">New analysis</h1>
-        <p className="text-sm text-muted">
-          Requirements are extracted into a typed schema, scored against your profile, and — for a
-          viable match — turned into a German Anschreiben.
-        </p>
+    <div className="space-y-6">
+      <div className="max-w-[68ch]">
+        <h1 className="text-[31px] font-semibold leading-tight tracking-tight">{t.form.title}</h1>
+        <p className="mt-1 text-sm text-muted">{t.form.subtitle}</p>
       </div>
-      <Card>{profileId ? <NewAnalysisForm profileId={profileId} /> : <p>No profile found.</p>}</Card>
+      {profileId ? (
+        <NewAnalysisForm profileId={profileId} offline={analyzer.mode === "offline"} />
+      ) : (
+        <Card>{t.dashboard.noProfile}</Card>
+      )}
     </div>
   );
 }

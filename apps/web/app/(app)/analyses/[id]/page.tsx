@@ -1,13 +1,16 @@
-import { normalizeSkill } from "@matchflow/shared";
+import { HIGH_MATCH_THRESHOLD, RECOMMENDATION_TONE } from "@matchflow/shared";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { CopyButton } from "@/components/copy-button";
+import { LetterCard } from "@/components/analysis/letter-card";
+import { RequirementsView } from "@/components/analysis/requirements-view";
+import { ScoreFormula } from "@/components/analysis/score-formula";
+import { WebhookPreview } from "@/components/analysis/webhook-preview";
 import { ScoreRing } from "@/components/score-ring";
-import { SkillChips } from "@/components/skill-chips";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
-import { RECOMMENDATION_LABEL, RECOMMENDATION_TONE, formatDate } from "@/lib/format";
+import { Card, CardHeader } from "@/components/ui/card";
+import { formatDate } from "@/lib/i18n";
+import { getServerI18n } from "@/lib/i18n/server";
 import { getServices } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
@@ -15,97 +18,60 @@ export const dynamic = "force-dynamic";
 export default async function AnalysisPage({ params }: { params: Promise<{ id: string }> }) {
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) notFound();
-  const { store } = await getServices();
+  const [{ store }, { t, locale }] = await Promise.all([getServices(), getServerI18n()]);
   const stored = await store.getAnalysis(id.data);
   if (!stored) notFound();
+  const profile = await store.getProfile(stored.profileId);
   const { requirements: req, analysis, coverLetter } = stored;
-  const matchedNice = new Set(analysis.matchedNiceToHave.map(normalizeSkill));
-  const otherNice = req.niceToHaveSkills.filter((s) => !matchedNice.has(normalizeSkill(s)));
 
   return (
     <div className="space-y-6">
       <Link href="/" className="text-sm text-muted hover:text-text">
-        ← Dashboard
+        ← {t.analysis.back}
       </Link>
-      <Card className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <ScoreRing score={analysis.matchScore} />
-        <div className="flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={RECOMMENDATION_TONE[analysis.recommendation]}>
-              {RECOMMENDATION_LABEL[analysis.recommendation]}
-            </Badge>
-            <Badge>{req.seniority}</Badge>
-            <Badge>{req.remotePolicy}</Badge>
-            {stored.webhookSent ? <Badge tone="good">Webhook sent</Badge> : null}
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">{req.title}</h1>
-          <p className="text-sm text-muted">
-            {req.company} · {req.location} · analysed {formatDate(stored.createdAt)}
-            {stored.sourceUrl ? (
-              <>
-                {" · "}
-                <a href={stored.sourceUrl} className="underline hover:text-text" target="_blank" rel="noreferrer">
-                  source
-                </a>
-              </>
-            ) : null}
-          </p>
-          <p className="text-sm">{req.summary}</p>
-        </div>
-      </Card>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardTitle hint={`${analysis.matchedSkills.length}/${req.mustHaveSkills.length}`}>Must-have skills</CardTitle>
-          <div className="space-y-3">
-            <SkillChips skills={analysis.matchedSkills} kind="matched" empty="No must-haves matched." />
-            <SkillChips skills={analysis.missingSkills} kind="missing" empty="Nothing missing." />
-          </div>
-        </Card>
-        <Card>
-          <CardTitle hint={`${analysis.matchedNiceToHave.length}/${req.niceToHaveSkills.length}`}>Nice to have</CardTitle>
-          <div className="space-y-3">
-            <SkillChips skills={analysis.matchedNiceToHave} kind="matched" empty="None of them matched." />
-            <SkillChips skills={otherNice} kind="nice" empty="" />
-          </div>
-        </Card>
-        <Card>
-          <CardTitle>Salary</CardTitle>
-          <p className="text-lg font-medium">{analysis.salaryEstimate}</p>
-          <p className="mt-2 text-sm text-muted">
-            Languages: {req.languages.length ? req.languages.map((l) => `${l.code.toUpperCase()} ${l.level}`).join(", ") : "not specified"}
-          </p>
-        </Card>
-        <Card>
-          <CardTitle hint={analysis.redFlags.length ? `−${Math.min(analysis.redFlags.length * 5, 15)} pts` : undefined}>
-            Red flags
-          </CardTitle>
-          {analysis.redFlags.length ? (
-            <ul className="list-inside list-disc space-y-1 text-sm text-bad">
-              {analysis.redFlags.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted">None detected.</p>
-          )}
-        </Card>
-      </div>
-
       <Card>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <CardTitle>Anschreiben (DE)</CardTitle>
-          {coverLetter ? <CopyButton text={`${coverLetter.subject}\n\n${coverLetter.body}`} /> : null}
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <ScoreRing score={analysis.matchScore} label={t.analysis.match} />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={RECOMMENDATION_TONE[analysis.recommendation]}>{t.verdict[analysis.recommendation]}</Badge>
+              <Badge>{t.status[stored.status]}</Badge>
+              <Badge>{t.analysis.remote[req.remotePolicy]}</Badge>
+              {stored.webhookSent ? <Badge tone="good">{t.analysis.webhookSent}</Badge> : null}
+            </div>
+            <h1 className="text-[25px] font-semibold leading-tight tracking-tight sm:text-[31px]">{req.title}</h1>
+            <p className="text-sm text-muted">
+              {req.company}, {req.location}
+            </p>
+            <p className="max-w-[68ch]">{req.summary}</p>
+            <p className="text-xs text-muted">
+              {t.analysis.analysed(formatDate(stored.createdAt, locale, "long"))}
+              {stored.sourceUrl ? (
+                <>
+                  {" – "}
+                  <a href={stored.sourceUrl} className="underline hover:text-text" target="_blank" rel="noreferrer">
+                    {t.analysis.source}
+                  </a>
+                </>
+              ) : null}
+            </p>
+          </div>
         </div>
-        {coverLetter ? (
-          <article className="space-y-3">
-            <p className="font-medium">Betreff: {coverLetter.subject}</p>
-            <p className="whitespace-pre-line text-sm leading-relaxed">{coverLetter.body}</p>
-          </article>
-        ) : (
-          <p className="text-sm text-muted">Skipped — the match is too weak to be worth a letter.</p>
-        )}
+        {profile ? <ScoreFormula profile={profile} requirements={req} /> : null}
       </Card>
+
+      <RequirementsView requirements={req} analysis={analysis} />
+
+      {analysis.matchScore >= HIGH_MATCH_THRESHOLD ? <WebhookPreview stored={stored} /> : null}
+
+      {coverLetter ? (
+        <LetterCard vacancyId={stored.vacancyId} initial={coverLetter} />
+      ) : (
+        <Card>
+          <CardHeader title={t.letter.title} />
+          <p className="text-sm text-muted">{t.letter.skipped}</p>
+        </Card>
+      )}
     </div>
   );
 }

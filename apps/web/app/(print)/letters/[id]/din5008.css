@@ -1,0 +1,108 @@
+/* DIN 5008, Form B. All positions in mm from the top-left corner of an A4 sheet. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+.din-sheet {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: #fff;
+  color: #111;
+  font-family: "IBM Plex Sans", Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  padding: 98.46mm 20mm 20mm 25mm; /* body starts at the subject line */
+  box-sizing: border-box;
+}
+
+.din-letterhead {
+  position: absolute;
+  top: 15mm;
+  left: 25mm;
+  right: 20mm;
+  text-align: right;
+}
+.din-letterhead strong {
+  display: block;
+  font-size: 15pt;
+  font-weight: 600;
+}
+
+/* Address field: 85 × 45 mm at 25/45 mm. First 17.7 mm: return-address zone. */
+.din-address {
+  position: absolute;
+  top: 45mm;
+  left: 25mm;
+  width: 85mm;
+  height: 45mm;
+}
+.din-return {
+  height: 17.7mm;
+  display: flex;
+  align-items: flex-end;
+  font-size: 7pt;
+  padding-bottom: 1mm;
+}
+.din-return span {
+  border-bottom: 0.2mm solid #111;
+}
+
+/* Information block: right of the address field. */
+.din-info {
+  position: absolute;
+  top: 50mm;
+  left: 125mm;
+  width: 65mm;
+  font-size: 9pt;
+}
+.din-info dt {
+  color: #555;
+  font-size: 8pt;
+}
+.din-info dd {
+  margin: 0 0 2mm;
+}
+
+.din-subject {
+  font-weight: 600;
+  margin: 0 0 8.46mm; /* two blank lines before the salutation */
+}
+.din-body p {
+  margin: 0 0 4.23mm;
+}
+.din-signature {
+  margin-top: 4.23mm;
+}
+.din-signature .name {
+  margin-top: 12.7mm; /* room for a handwritten signature */
+}
+
+/* Fold marks at 105 / 210 mm, punch mark at 148.5 mm. */
+.din-mark {
+  position: absolute;
+  left: 5mm;
+  width: 5mm;
+  border-top: 0.2mm solid #999;
+}
+
+@media screen {
+  body {
+    background: #e7e7e3;
+  }
+  .din-sheet {
+    margin: 24px auto 48px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 12px 40px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@media print {
+  .din-toolbar {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

@@ -1,15 +1,18 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-border bg-surface p-5", className)} {...props} />;
+export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
+  return <section className={cn("rounded-2xl border border-border bg-surface p-5", className)} {...props} />;
 }
 
-export function CardTitle({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
+/** Sentence-case section heading with an optional right-aligned control or hint. */
+export function CardHeader({ title, aside, id }: { title: ReactNode; aside?: ReactNode; id?: string }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{children}</h2>
-      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h2 id={id} className="text-[15px] font-semibold">
+        {title}
+      </h2>
+      {aside}
     </div>
   );
 }

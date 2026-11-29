@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import type { Tone } from "@/lib/format";
+import type { Tone } from "@matchflow/shared";
 
 const TONES: Record<Tone | "neutral", string> = {
   good: "bg-good-bg text-good",

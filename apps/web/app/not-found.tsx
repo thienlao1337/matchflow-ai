@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { getServerI18n } from "@/lib/i18n/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t } = await getServerI18n();
   return (
-    <div className="py-20 text-center">
-      <h1 className="text-2xl font-semibold">Not found</h1>
+    <main className="mx-auto max-w-6xl px-4 py-24 text-center">
+      <h1 className="text-[25px] font-semibold">{t.notFound.title}</h1>
       <Link href="/" className="mt-4 inline-block text-accent underline">
-        Back to dashboard
+        {t.notFound.back}
       </Link>
-    </div>
+    </main>
   );
 }
