@@ -12,17 +12,17 @@
 
 > Without an AI key (`GOOGLE_GENERATIVE_AI_API_KEY` or `ANTHROPIC_API_KEY`) or `DATABASE_URL` the app runs in an explicit **demo mode**: a rule-based analyzer and in-memory storage, seeded with three sample vacancies. A banner says so — no output is passed off as LLM-generated.
 
-![Dashboard with the what-if simulator on: adding Python and German C1 re-scores every vacancy](docs/screenshots/web-dashboard.png)
+![Analysis: the posting marked up with highlighter and red pen, verdict stamp, score on a ruler, letter on an A4 sheet](docs/screenshots/web-analysis.png)
 
-![Board view in German, dark theme](docs/screenshots/web-board-de-dark.png)
+![Dashboard with the what-if simulator on: ticking Python and German C1 on the candidate sheet re-scores every vacancy](docs/screenshots/web-dashboard.png)
 
 ![Mobile: German feed, swipe to shortlist, skill breakdown, letter in du form](docs/screenshots/mobile-screens.png)
 
 <details>
-<summary>Analysis page, pipeline trace and the DIN 5008 letter</summary>
+<summary>Board in German / dark, the routing slip and the DIN 5008 letter</summary>
 
-![Analysis with the score formula expanded](docs/screenshots/web-analysis.png)
-![New analysis with presets and pipeline trace](docs/screenshots/web-new.png)
+![Board view in German, dark theme](docs/screenshots/web-board-de-dark.png)
+![New analysis with presets and the routing slip (Laufzettel)](docs/screenshots/web-new.png)
 
 Sample export: [`docs/anschreiben-din5008.pdf`](docs/anschreiben-din5008.pdf)
 
@@ -36,9 +36,27 @@ Sample export: [`docs/anschreiben-din5008.pdf`](docs/anschreiben-din5008.pdf)
 | Application pipeline: To review → Shortlisted → Applied / Skipped | Table and Board, one-click moves | Swipe right / left |
 | Same statuses on both clients | ✓ | ✓ (`PATCH /api/analyses/:id`) |
 | What-if simulator: toggle or add skills, switch German B2/C1, see scores and KPIs change | ✓ | — |
+| The posting marked up: highlighter on skills you have, red pen under missing must-haves, red flags as margin notes | ✓ | — |
 | Score formula, raw extracted JSON, webhook payload preview + test send | ✓ | — |
 | Anschreiben in classic **Sie** or modern **du** form | ✓ copy, PDF export (DIN 5008 Form B) | ✓ copy |
 | English / German UI, light / dark theme | ✓ / ✓ | ✓ / light only |
+
+## Design
+
+The identity ("Bewerbungsmappe") comes from the desk of someone applying for jobs in Germany, and every device carries meaning:
+
+| Device | Where it comes from | What it means in the app |
+|---|---|---|
+| Textmarker yellow | marking up a printed job ad | a skill you have |
+| Red pen, wavy underline | a teacher's correction | a missing must-have, a red flag |
+| Königsblau | the school fountain pen | something you can act on (only buttons and links) |
+| Rubber stamps in RAL signal colours | office approvals | the verdict: Bewerben / Prüfen / Überspringen |
+| Register tabs, one sheet of paper | the Bewerbungsmappe | navigation; sections are divided by rules, not boxed cards |
+| Personalbogen with ☒ boxes | HR forms | the what-if simulator |
+| Laufzettel collecting stamps | the routing slip passed between departments | the pipeline trace, with real per-step timings |
+| A4 sheet with fold marks | DIN 5008 | the letter preview and the PDF |
+
+Type: **Barlow / Barlow Semi Condensed** (a road-sign grotesk in the spirit of DIN 1451) for UI and figures, **Source Serif 4** only for documents (the posting, the letter), **IBM Plex Mono** only for JSON. Colours are recycled-paper grey, blue-black ink and RAL signal colours; dark mode ("Nachtschicht") is the same desk under a lamp. The only orchestrated motion is the verdict stamp landing on the analysis page; everything else moves only in response to the user, and reduced-motion turns it off.
 
 ## Stack
 
