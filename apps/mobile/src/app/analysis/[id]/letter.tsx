@@ -30,11 +30,11 @@ export default function LetterScreen() {
     ) : (
       <ScrollView contentContainerClassName="gap-4 p-5 pb-28">
         <SourcePill source={state.value.source} />
-        {state.value.source === "demo" && style === "du" ? <Text className="text-sm text-muted">{t.offlineStyle}</Text> : null}
-        <Text className="text-sm font-semibold text-muted">{t.subject}</Text>
-        <Text className="text-lg font-semibold text-text">{state.value.data.subject}</Text>
-        <View className="rounded-2xl border border-border bg-surface p-5">
-          <Text className="text-base leading-6 text-text">{state.value.data.body}</Text>
+        {state.value.source === "demo" && style === "du" ? <Text className="font-sans text-sm text-pencil">{t.offlineStyle}</Text> : null}
+        <Text className="font-sans text-sm text-pencil">{t.subject}</Text>
+        <Text className="font-serif-semibold text-lg text-[#1f2a44]">{state.value.data.subject}</Text>
+        <View className="rounded-sm border border-rule bg-[#fdfdfb] px-6 py-7">
+          <Text className="font-serif text-base leading-7 text-[#1f2a44]">{state.value.data.body}</Text>
         </View>
       </ScrollView>
     );
@@ -48,8 +48,8 @@ export default function LetterScreen() {
   };
 
   return (
-    <View className="flex-1 bg-bg">
-      <View className="flex-row gap-1 self-center rounded-xl bg-surface-muted p-1 mt-3" accessibilityRole="tablist">
+    <View className="flex-1 bg-page">
+      <View className="mt-3 flex-row gap-1 self-center rounded border border-rule p-0.5" accessibilityRole="tablist">
         {styles.map((s) => (
           <Pressable
             key={s.value}
@@ -59,16 +59,16 @@ export default function LetterScreen() {
               setStyle(s.value);
               setCopied(false);
             }}
-            className={`rounded-lg px-4 py-2 ${s.value === style ? "bg-surface" : ""}`}
+            className={`rounded-[3px] px-4 py-2 ${s.value === style ? "bg-ink" : ""}`}
           >
-            <Text className={`text-sm font-semibold ${s.value === style ? "text-text" : "text-muted"}`}>{s.label}</Text>
+            <Text className={`font-display text-[15px] ${s.value === style ? "text-sheet" : "text-pencil"}`}>{s.label}</Text>
           </Pressable>
         ))}
       </View>
       {body}
-      <View className="absolute inset-x-0 bottom-0 border-t border-border bg-surface p-4">
-        <Pressable onPress={copy} disabled={state.status !== "ready"} className="items-center rounded-2xl bg-accent p-4">
-          <Text className="font-semibold text-accent-fg">{copied ? `${t.copied} ✓` : t.copy}</Text>
+      <View className="absolute inset-x-0 bottom-0 border-t border-rule bg-sheet p-4">
+        <Pressable onPress={copy} disabled={state.status !== "ready"} className="items-center rounded bg-action p-4">
+          <Text className="font-display text-[17px] text-action-ink">{copied ? `${t.copied} ✓` : t.copy}</Text>
         </Pressable>
       </View>
     </View>

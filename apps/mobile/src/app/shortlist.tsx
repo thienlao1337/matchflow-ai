@@ -11,13 +11,13 @@ import { useResource } from "@/lib/use-resource";
 function Row({ item }: { item: AnalysisListItem }) {
   return (
     <Link href={{ pathname: "/analysis/[id]", params: { id: item.vacancyId } }} asChild>
-      <Pressable className="flex-row items-center gap-4 rounded-2xl border border-border bg-surface p-4">
+      <Pressable className="flex-row items-center gap-4 rounded-md border border-rule bg-sheet p-4">
         <ScoreBadge score={item.matchScore} />
         <View className="flex-1">
-          <Text className="font-semibold text-text">{item.title}</Text>
-          <Text className="text-sm text-muted">{item.company}</Text>
+          <Text className="font-sans text-ink">{item.title}</Text>
+          <Text className="font-sans text-sm text-pencil">{item.company}</Text>
         </View>
-        <Text className="text-muted">›</Text>
+        <Text className="font-sans text-pencil">›</Text>
       </Pressable>
     </Link>
   );
@@ -33,13 +33,13 @@ export default function ShortlistScreen() {
   const items = state.value.data.filter((i) => statusOf(i) === "shortlisted");
   return (
     <FlatList
-      className="flex-1 bg-bg"
+      className="flex-1 bg-page"
       contentContainerClassName="gap-3 p-5"
       data={items}
       keyExtractor={(i) => i.vacancyId}
       renderItem={({ item }) => <Row item={item} />}
       ListEmptyComponent={
-        <Text className="pt-10 text-center text-muted">{t.shortlistEmpty}</Text>
+        <Text className="font-sans pt-10 text-center text-pencil">{t.shortlistEmpty}</Text>
       }
     />
   );

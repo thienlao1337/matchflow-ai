@@ -41,31 +41,31 @@ export default function FeedScreen() {
 
   return (
     // SafeAreaView is not a core component, so NativeWind would drop its className: pad manually.
-    <View className="flex-1 gap-4 bg-bg px-5 pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
+    <View className="flex-1 gap-4 bg-page px-5 pt-2" style={{ paddingBottom: insets.bottom + 16 }}>
       <View className="flex-row items-center justify-between">
         <View className="gap-1">
-          <Text className="text-sm text-muted">{t.toReview(queue.length)}</Text>
+          <Text className="font-sans text-sm text-pencil">{t.toReview(queue.length)}</Text>
           <SourcePill source={state.value.source} />
         </View>
         <Link href="/shortlist" asChild>
-          <Pressable accessibilityLabel={t.status.shortlisted} className="rounded-full border border-border bg-surface px-4 py-2">
-            <Text className="font-semibold text-text">★ {shortlisted}</Text>
+          <Pressable accessibilityLabel={t.status.shortlisted} className="rounded-full border border-rule bg-sheet px-4 py-2">
+            <Text className="font-sans text-ink">★ {shortlisted}</Text>
           </Pressable>
         </Link>
       </View>
-      {error ? <Text className="rounded-lg bg-bad-bg px-3 py-2 text-sm text-bad">{error}</Text> : null}
+      {error ? <Text className="font-sans border-l-2 border-pen pl-3 text-sm text-pen">{error}</Text> : null}
       {queue.length > 0 ? (
         <SwipeDeck items={queue} onDecide={decide} onOpen={open} />
       ) : (
         <View className="flex-1 items-center justify-center gap-4">
-          <Text className="text-xl font-bold text-text">{t.caughtUp}</Text>
-          <Text className="text-center text-muted">{t.caughtUpHint}</Text>
+          <Text className="font-display text-[28px] text-ink">{t.caughtUp}</Text>
+          <Text className="font-sans text-center text-pencil">{t.caughtUpHint}</Text>
           {skipped.length > 0 ? (
             <Pressable
               onPress={() => skipped.forEach((i) => void move(i.vacancyId, "skipped", "to_review"))}
-              className="rounded-xl bg-accent px-5 py-3"
+              className="rounded bg-action px-5 py-3"
             >
-              <Text className="font-semibold text-accent-fg">{t.reviewSkipped}</Text>
+              <Text className="font-display text-[17px] text-action-ink">{t.reviewSkipped}</Text>
             </Pressable>
           ) : null}
         </View>

@@ -14,6 +14,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { decideSwipe } from "@/lib/swipe";
 import { useI18n } from "@/lib/i18n";
 import { AnalysisCard } from "./analysis-card";
+import { Stamp } from "./stamp";
 
 type Decision = "shortlist" | "dismiss";
 
@@ -89,19 +90,22 @@ function TopCard({ item, onDecide, onOpen }: { item: AnalysisListItem } & Omit<P
     <GestureDetector gesture={gesture}>
       <Animated.View style={[{ position: "absolute", inset: 0 }, cardStyle]}>
         <AnalysisCard item={item} />
-        <Stamp style={likeStyle} label={t.status.shortlisted} className="left-6 border-good" textClass="text-good" />
-        <Stamp style={nopeStyle} label={t.status.skipped} className="right-6 border-bad" textClass="text-bad" />
+        <DecisionStamp style={likeStyle} label={t.status.shortlisted} tone="good" side="left" />
+        <DecisionStamp style={nopeStyle} label={t.status.skipped} tone="bad" side="right" />
       </Animated.View>
     </GestureDetector>
   );
 }
 
-function Stamp(props: { style: object; label: string; className: string; textClass: string }) {
+function DecisionStamp(props: { style: object; label: string; tone: "good" | "bad"; side: "left" | "right" }) {
   return (
-    <Animated.View style={[{ position: "absolute", top: "38%" }, props.style]} pointerEvents="none">
-      <View className={`rounded-lg border-2 px-3 py-1 ${props.className}`}>
-        <Text className={`text-lg font-black ${props.textClass}`}>{props.label}</Text>
-      </View>
+    <Animated.View
+      style={[{ position: "absolute", top: "38%", [props.side]: 24 }, props.style]}
+      pointerEvents="none"
+    >
+      <Stamp tone={props.tone} size="lg" rotate={props.side === "left" ? -12 : 12}>
+        {props.label}
+      </Stamp>
     </Animated.View>
   );
 }
@@ -113,16 +117,16 @@ function DeckButtons({ onPress }: { onPress: (d: Decision) => void }) {
       <Pressable
         accessibilityLabel={t.skip}
         onPress={() => onPress("dismiss")}
-        className="size-16 items-center justify-center rounded-full border border-border bg-surface"
+        className="size-16 items-center justify-center rounded-full border-2 border-pen bg-sheet"
       >
-        <Text className="text-2xl text-bad">✕</Text>
+        <Text className="font-display-bold text-2xl text-pen">✕</Text>
       </Pressable>
       <Pressable
         accessibilityLabel={t.shortlist}
         onPress={() => onPress("shortlist")}
-        className="size-16 items-center justify-center rounded-full bg-accent"
+        className="size-16 items-center justify-center rounded-full bg-action"
       >
-        <Text className="text-2xl text-accent-fg">★</Text>
+        <Text className="font-display-bold text-2xl text-action-ink">★</Text>
       </Pressable>
     </View>
   );

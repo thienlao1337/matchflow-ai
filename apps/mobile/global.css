@@ -3,20 +3,32 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
-/* Same tokens as apps/web/app/globals.css (light theme). */
+/* Identity "Bewerbungsmappe" — same tokens as apps/web/app/globals.css (light theme). */
 @theme {
-  --color-bg: #f7f7f5;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f0f0ec;
-  --color-border: #e4e4de;
-  --color-text: #17171a;
-  --color-muted: #6b6b73;
-  --color-accent: #4f46e5;
-  --color-accent-fg: #ffffff;
-  --color-good: #15803d;
-  --color-good-bg: #dcfce7;
-  --color-warn: #b45309;
-  --color-warn-bg: #fef3c7;
-  --color-bad: #b91c1c;
-  --color-bad-bg: #fee2e2;
+  --color-page: #e9eae4;
+  --color-sheet: #fbfbf8;
+  --color-sheet-2: #f2f3ee;
+  --color-rule: #d6d8cf;
+  --color-ink: #1f2a44;
+  --color-pencil: #5e6472;
+  --color-action: #2340b8;
+  --color-action-ink: #ffffff;
+  --color-action-soft: #e4e8fb;
+  --color-marker: #ffe14d;
+  --color-pen: #c8102e;
+  --color-pen-soft: #fbe3e6;
+  --color-good: #00835b;
+  --color-good-soft: #dcefe6;
+  --color-warn: #c55a0b;
+  --color-warn-soft: #fbe8d8;
+  --color-bad: #c1121c;
+  --color-bad-soft: #f9e1e2;
+
+  /* Loaded with useFonts in src/app/_layout.tsx; one family per weight on native. */
+  --font-sans: "Barlow_400Regular";
+  --font-sans-medium: "Barlow_500Medium";
+  --font-display: "BarlowSemiCondensed_600SemiBold";
+  --font-display-bold: "BarlowSemiCondensed_700Bold";
+  --font-serif: "SourceSerif4_400Regular";
+  --font-serif-semibold: "SourceSerif4_600SemiBold";
 }

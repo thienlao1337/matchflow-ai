@@ -2,32 +2,32 @@ import { RECOMMENDATION_TONE, scoreTone, type Recommendation } from "@matchflow/
 import { Text, View } from "react-native";
 import type { DataSource } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { Stamp } from "./stamp";
 import { TONE_CLASS } from "./tone";
 
-export function ScoreBadge({ score }: { score: number }) {
-  const tone = TONE_CLASS[scoreTone(score)];
+/** Score as a condensed figure in the verdict's ink. */
+export function ScoreBadge({ score, size = "md" }: { score: number; size?: "md" | "lg" }) {
   return (
-    <View className={`rounded-full px-3 py-1 ${tone.bg}`}>
-      <Text className={`text-sm font-semibold ${tone.text}`}>{score}</Text>
-    </View>
+    <Text className={`font-display ${size === "lg" ? "text-[40px]" : "text-[28px]"} leading-none ${TONE_CLASS[scoreTone(score)].text}`}>
+      {score}
+    </Text>
   );
 }
 
-export function RecommendationBadge({ value }: { value: Recommendation }) {
+export function RecommendationBadge({ value, size = "md" }: { value: Recommendation; size?: "sm" | "md" | "lg" }) {
   const { t } = useI18n();
-  const tone = TONE_CLASS[RECOMMENDATION_TONE[value]];
   return (
-    <View className={`rounded-full px-3 py-1 ${tone.bg}`}>
-      <Text className={`text-xs font-semibold ${tone.text}`}>{t.verdict[value]}</Text>
-    </View>
+    <Stamp tone={RECOMMENDATION_TONE[value]} size={size}>
+      {t.verdict[value]}
+    </Stamp>
   );
 }
 
 export function SourcePill({ source }: { source: DataSource }) {
   const { t } = useI18n();
   return source === "api" ? null : (
-    <View className="self-start rounded-full bg-warn-bg px-3 py-1">
-      <Text className="text-xs font-medium text-warn">{t.offline}</Text>
+    <View className="self-start border-l-2 border-pencil pl-2">
+      <Text className="font-sans text-xs text-pencil">{t.offline}</Text>
     </View>
   );
 }
