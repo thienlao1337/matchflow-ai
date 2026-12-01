@@ -26,6 +26,7 @@ export function createMemoryStore(seed: { profiles?: CandidateProfile[] } = {}):
       const stored: StoredAnalysis = {
         ...result,
         status: "to_review",
+        vacancyText: input.text,
         vacancyId: crypto.randomUUID(),
         profileId: input.profileId,
         sourceUrl: input.sourceUrl ?? null,

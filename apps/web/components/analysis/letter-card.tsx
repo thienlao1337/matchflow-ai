@@ -12,6 +12,7 @@ import { useToast } from "../ui/toast";
 
 const Response = z.object({ data: CoverLetterSchema });
 
+/** The letter shown as the sheet it will be printed on — paper stays paper-white in dark mode too. */
 export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial: CoverLetter }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -21,6 +22,7 @@ export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial:
   const letter = letters[style];
 
   async function choose(next: LetterStyle) {
+    const previous = style;
     setStyle(next);
     if (letters[next]) return;
     setLoading(true);
@@ -30,7 +32,7 @@ export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial:
       setLetters((all) => ({ ...all, [next]: data }));
     } catch {
       toast(t.letter.loadFailed, "error");
-      setStyle(style);
+      setStyle(previous);
     } finally {
       setLoading(false);
     }
@@ -41,7 +43,7 @@ export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial:
       <CardHeader
         title={t.letter.title}
         aside={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Segmented
               label={t.letter.title}
               options={[
@@ -62,27 +64,32 @@ export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial:
             >
               {t.letter.copy}
             </Button>
-            <a
-              href={`/letters/${vacancyId}?style=${style}&print=1`}
-              target="_blank"
-              rel="noopener"
-              className={buttonClass("primary")}
-            >
+            <a href={`/letters/${vacancyId}?style=${style}&print=1`} target="_blank" rel="noopener" className={buttonClass("primary")}>
               {t.letter.exportPdf}
             </a>
           </div>
         }
       />
-      <article aria-busy={loading} className={cn("max-w-[68ch] space-y-3 transition-opacity", loading && "opacity-40")}>
-        {letter ? (
-          <>
-            <p className="font-semibold">
-              {t.letter.subject}: {letter.subject}
-            </p>
-            <p className="whitespace-pre-line leading-relaxed">{letter.body}</p>
-          </>
-        ) : null}
-      </article>
+      <div className="rounded-sm bg-[#e4e5df] p-3 sm:p-8 dark:bg-[#101318]">
+        <article
+          aria-busy={loading}
+          lang="de"
+          className={cn(
+            "relative mx-auto max-w-[680px] bg-[#fdfdfb] px-6 py-10 text-[#1f2a44] shadow-sheet transition-opacity sm:px-14 sm:py-14",
+            loading && "opacity-40",
+          )}
+        >
+          {/* Fold marks, as on the printed DIN 5008 sheet. */}
+          <span aria-hidden className="absolute left-0 top-[34%] h-px w-3 bg-[#9aa0ab]" />
+          <span aria-hidden className="absolute left-0 top-[68%] h-px w-3 bg-[#9aa0ab]" />
+          {letter ? (
+            <div className="font-serif text-[16px] leading-[1.7]">
+              <p className="mb-6 font-semibold">{letter.subject}</p>
+              <p className="whitespace-pre-line">{letter.body}</p>
+            </div>
+          ) : null}
+        </article>
+      </div>
     </Card>
   );
 }

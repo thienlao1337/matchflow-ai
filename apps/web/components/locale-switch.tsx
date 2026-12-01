@@ -12,23 +12,25 @@ export function LocaleSwitch() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
-    <div role="group" aria-label={t.nav.language} className={cn("flex rounded-lg bg-surface-muted p-0.5", pending && "opacity-60")}>
-      {LOCALES.map((l) => (
-        <button
-          key={l}
-          type="button"
-          aria-pressed={l === locale}
-          onClick={() => {
-            document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-            startTransition(() => router.refresh());
-          }}
-          className={cn(
-            "rounded-md px-2 py-1 text-xs font-medium uppercase transition-colors",
-            l === locale ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
-          )}
-        >
-          {l}
-        </button>
+    <div role="group" aria-label={t.nav.language} className={cn("flex items-center font-display text-[15px]", pending && "opacity-60")}>
+      {LOCALES.map((l, i) => (
+        <span key={l} className="flex items-center">
+          {i > 0 ? <span className="px-1 text-rule" aria-hidden>/</span> : null}
+          <button
+            type="button"
+            aria-pressed={l === locale}
+            onClick={() => {
+              document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+              startTransition(() => router.refresh());
+            }}
+            className={cn(
+              "rounded px-1.5 py-0.5 font-semibold uppercase",
+              l === locale ? "text-ink underline decoration-2 underline-offset-4" : "text-pencil hover:text-ink",
+            )}
+          >
+            {l}
+          </button>
+        </span>
       ))}
     </div>
   );

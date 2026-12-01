@@ -17,6 +17,7 @@ const stored = (overrides: Partial<StoredAnalysis["requirements"]> = {}, status:
   coverLetter: null,
   webhookSent: false,
   status,
+  vacancyText: "",
   vacancyId: crypto.randomUUID(),
   profileId: DEMO_PROFILE.id,
   sourceUrl: null,

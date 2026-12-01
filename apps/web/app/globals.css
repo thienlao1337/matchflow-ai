@@ -1,61 +1,81 @@
 @import "tailwindcss";
 
-/* Design tokens — mirrored in apps/mobile/global.css (light theme). */
+/*
+ * MatchFlow identity "Bewerbungsmappe".
+ * Colours are named after the desk they come from; each one means something:
+ * Textmarker = you have it, Rotstift = missing / warning, Königsblau = you can act here.
+ * Mirrored in apps/mobile/global.css.
+ */
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --surface-muted: #f0f0ec;
-  --border: #e4e4de;
-  --text: #17171a;
-  --text-muted: #6b6b73;
-  --accent: #4f46e5;
-  --accent-soft: #eef0ff;
-  --accent-fg: #ffffff;
-  --good: #15803d;
-  --good-bg: #dcfce7;
-  --warn: #b45309;
-  --warn-bg: #fef3c7;
-  --bad: #b91c1c;
-  --bad-bg: #fee2e2;
+  --page: #e9eae4; /* Umweltpapier: recycled office paper */
+  --sheet: #fbfbf8; /* a clean A4 sheet */
+  --sheet-2: #f2f3ee; /* form fields, trays */
+  --rule: #d6d8cf; /* ruled lines */
+  --ink: #1f2a44; /* Pelikan blue-black */
+  --pencil: #5e6472; /* secondary text */
+  --action: #2340b8; /* Königsblau */
+  --action-ink: #ffffff;
+  --action-soft: #e4e8fb;
+  --marker: #ffe14d; /* Textmarker */
+  --marker-ink: #1f2a44;
+  --pen: #c8102e; /* Rotstift */
+  --pen-soft: #fbe3e6;
+  --good: #00835b; /* RAL 6024 Verkehrsgrün */
+  --good-soft: #dcefe6;
+  --warn: #c55a0b; /* RAL 2011 Tieforange, darkened for text contrast */
+  --warn-soft: #fbe8d8;
+  --bad: #c1121c; /* RAL 3020 Verkehrsrot */
+  --bad-soft: #f9e1e2;
+  --shadow: 0 1px 0 rgba(31, 42, 68, 0.06), 0 8px 24px -12px rgba(31, 42, 68, 0.18);
   color-scheme: light;
 }
 
-/* Dark tokens: explicit choice via data-theme, otherwise follow the OS. */
+/* Nachtschicht: the same desk under a lamp. */
 :root[data-theme="dark"] {
-  --bg: #0f0f12;
-  --surface: #17171c;
-  --surface-muted: #202027;
-  --border: #2c2c35;
-  --text: #f2f2f5;
-  --text-muted: #9a9aa6;
-  --accent: #818cf8;
-  --accent-soft: #23234a;
-  --accent-fg: #0f0f12;
-  --good: #4ade80;
-  --good-bg: #14321f;
-  --warn: #fbbf24;
-  --warn-bg: #3a2a0c;
-  --bad: #f87171;
-  --bad-bg: #3b1515;
+  --page: #14171d;
+  --sheet: #1c2029;
+  --sheet-2: #232834;
+  --rule: #323846;
+  --ink: #e9e6dc;
+  --pencil: #9da3b0;
+  --action: #8fa2ff;
+  --action-ink: #10131a;
+  --action-soft: #252c4a;
+  --marker: #e8c93a;
+  --marker-ink: #14171d;
+  --pen: #ff6b7d;
+  --pen-soft: #3a1d24;
+  --good: #3fcf96;
+  --good-soft: #15322a;
+  --warn: #ffa057;
+  --warn-soft: #3a2817;
+  --bad: #ff6b6b;
+  --bad-soft: #3b1b1d;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f0f12;
-    --surface: #17171c;
-    --surface-muted: #202027;
-    --border: #2c2c35;
-    --text: #f2f2f5;
-    --text-muted: #9a9aa6;
-    --accent: #818cf8;
-    --accent-soft: #23234a;
-    --accent-fg: #0f0f12;
-    --good: #4ade80;
-    --good-bg: #14321f;
-    --warn: #fbbf24;
-    --warn-bg: #3a2a0c;
-    --bad: #f87171;
-    --bad-bg: #3b1515;
+    --page: #14171d;
+    --sheet: #1c2029;
+    --sheet-2: #232834;
+    --rule: #323846;
+    --ink: #e9e6dc;
+    --pencil: #9da3b0;
+    --action: #8fa2ff;
+    --action-ink: #10131a;
+    --action-soft: #252c4a;
+    --marker: #e8c93a;
+    --marker-ink: #14171d;
+    --pen: #ff6b7d;
+    --pen-soft: #3a1d24;
+    --good: #3fcf96;
+    --good-soft: #15322a;
+    --warn: #ffa057;
+    --warn-soft: #3a2817;
+    --bad: #ff6b6b;
+    --bad-soft: #3b1b1d;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
 }
@@ -73,37 +93,96 @@
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-border: var(--border);
-  --color-text: var(--text);
-  --color-muted: var(--text-muted);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-fg: var(--accent-fg);
+  --color-page: var(--page);
+  --color-sheet: var(--sheet);
+  --color-sheet-2: var(--sheet-2);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-soft: var(--action-soft);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-pen: var(--pen);
+  --color-pen-soft: var(--pen-soft);
   --color-good: var(--good);
-  --color-good-bg: var(--good-bg);
+  --color-good-soft: var(--good-soft);
   --color-warn: var(--warn);
-  --color-warn-bg: var(--warn-bg);
+  --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
-  --color-bad-bg: var(--bad-bg);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", ui-sans-serif, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --shadow-sheet: var(--shadow);
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--page);
+  color: var(--ink);
 }
 
-/* Numbers that change in place (scores, KPIs) keep their width. */
+/* Numbers that change in place keep their width. */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
+/* Textmarker: a hand-drawn highlight that wraps across lines. */
+.mark-have {
+  background: linear-gradient(
+    176deg,
+    transparent 0 14%,
+    var(--marker) 14% 86%,
+    transparent 86%
+  );
+  color: var(--marker-ink);
+  border-radius: 0.3em 0.6em 0.35em 0.7em;
+  padding: 0 0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Rotstift: the red wavy underline a teacher leaves under what is missing. */
+.mark-missing {
+  text-decoration: underline wavy var(--pen) 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+}
+
+/* Nice-to-have that you don't have yet: a light pencil underline. */
+.mark-nice {
+  text-decoration: underline dotted var(--pencil) 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+/* Rubber-stamp ink: uneven coverage so it reads as stamped, not printed. */
+.stamp-ink {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    transform: rotate(var(--stamp-rotate, -4deg)) scale(1.25);
+  }
+}
+.stamp-land {
+  animation: stamp-land 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation-delay: 150ms;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
@@ -113,12 +192,6 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+    animation-delay: 0ms !important;
   }
 }

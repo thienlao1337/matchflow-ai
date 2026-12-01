@@ -1,12 +1,11 @@
 "use client";
 
 import { normalizeSkill, type CandidateProfile, type LanguageLevel } from "@matchflow/shared";
-import { useState, type Dispatch } from "react";
+import { useState, type Dispatch, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/provider";
 import { isSimulating, type Simulation, type SimulationAction } from "@/lib/simulation";
 import { Card, CardHeader } from "../ui/card";
-import { Segmented } from "../ui/segmented";
 
 const GERMAN_LEVELS: readonly LanguageLevel[] = ["B2", "C1"];
 
@@ -17,6 +16,7 @@ interface Props {
   dispatch: Dispatch<SimulationAction>;
 }
 
+/** The candidate as a filled-in form (Personalbogen). Ticking boxes re-scores every vacancy. */
 export function CandidateSimulator({ profile, suggestions, sim, dispatch }: Props) {
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
@@ -27,103 +27,122 @@ export function CandidateSimulator({ profile, suggestions, sim, dispatch }: Prop
   const active = isSimulating(sim);
 
   return (
-    <Card className={cn("lg:sticky lg:top-4", active && "border-accent/50")}>
+    <Card variant="form" className={cn("lg:sticky lg:top-4", active && "border-action/60")}>
       <CardHeader
         title={t.simulator.title}
         aside={
           active ? (
-            <button type="button" onClick={() => dispatch({ type: "reset" })} className="text-sm text-accent hover:underline">
+            <button type="button" onClick={() => dispatch({ type: "reset" })} className="font-display font-semibold text-action hover:underline">
               {t.simulator.reset}
             </button>
           ) : null
         }
       />
-      <p className="font-semibold">{profile.fullName}</p>
-      <p className="text-sm text-muted">{profile.headline}</p>
-      <p className="mt-1 text-xs text-muted">
-        {t.simulator.seniority[profile.seniority]}, {t.simulator.years(profile.yearsOfExperience)}
-      </p>
-      <p className="mt-4 text-sm text-muted">{t.simulator.hint}</p>
+      <dl className="space-y-2 border-b border-rule pb-4">
+        <Line label={t.simulator.name}>{profile.fullName}</Line>
+        <Line label={t.simulator.experience}>
+          {t.simulator.seniority[profile.seniority]}, {t.simulator.years(profile.yearsOfExperience)}
+        </Line>
+      </dl>
+      <p className="mt-4 text-[14px] text-pencil">{t.simulator.hint}</p>
 
       <Group title={t.simulator.skills}>
         {profile.skills.map((s) => (
-          <Chip key={s.name} on={!sim.disabled.has(normalizeSkill(s.name))} onClick={() => dispatch({ type: "toggleOwn", skill: s.name })}>
+          <Check key={s.name} checked={!sim.disabled.has(normalizeSkill(s.name))} onToggle={() => dispatch({ type: "toggleOwn", skill: s.name })}>
             {s.name}
-          </Chip>
+          </Check>
         ))}
       </Group>
 
       <Group title={t.simulator.wouldAdd}>
         {[...suggestions, ...typed].map((s) => (
-          <Chip key={s} on={addedKeys.has(normalizeSkill(s))} added onClick={() => dispatch({ type: "toggleAdded", skill: s })}>
+          <Check key={s} added checked={addedKeys.has(normalizeSkill(s))} onToggle={() => dispatch({ type: "toggleAdded", skill: s })}>
             {s}
-          </Chip>
+          </Check>
         ))}
-        <form
-          className="flex w-full gap-1.5 pt-1"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!draft.trim()) return;
-            if (!addedKeys.has(normalizeSkill(draft))) dispatch({ type: "toggleAdded", skill: draft });
-            setDraft("");
-          }}
-        >
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder={t.simulator.addPlaceholder}
-            aria-label={t.simulator.addPlaceholder}
-            maxLength={40}
-            className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-accent"
-          />
-          <button type="submit" className="rounded-lg bg-surface-muted px-3 text-sm font-medium hover:text-accent">
-            {t.simulator.add}
-          </button>
-        </form>
       </Group>
-
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <span className="text-sm font-medium">{t.simulator.german}</span>
-        <Segmented
-          label={t.simulator.german}
-          size="sm"
-          options={GERMAN_LEVELS.map((l) => ({ value: l, label: l }))}
-          value={GERMAN_LEVELS.includes(german) ? german : "B2"}
-          onChange={(level) => dispatch({ type: "setGerman", level: level === ownGerman ? null : level })}
+      <form
+        className="mt-2 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!draft.trim()) return;
+          if (!addedKeys.has(normalizeSkill(draft))) dispatch({ type: "toggleAdded", skill: draft });
+          setDraft("");
+        }}
+      >
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={t.simulator.addPlaceholder}
+          aria-label={t.simulator.addPlaceholder}
+          maxLength={40}
+          className="min-w-0 flex-1 border-0 border-b border-ink/40 bg-transparent px-0 py-1 outline-none placeholder:text-pencil focus:border-action"
         />
-      </div>
+        <button type="submit" className="font-display font-semibold text-action hover:underline">
+          {t.simulator.add}
+        </button>
+      </form>
 
-      {active ? <p className="mt-4 rounded-lg bg-accent-soft px-3 py-2 text-xs text-accent">{t.simulator.simulated}</p> : null}
+      <fieldset className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
+        <legend className="float-left font-display text-[16px] font-semibold">{t.simulator.german}</legend>
+        <div className="flex gap-4">
+          {GERMAN_LEVELS.map((level) => (
+            <label key={level} className="flex cursor-pointer items-center gap-1.5 font-display text-[16px] font-semibold">
+              <input
+                type="radio"
+                name="german"
+                checked={german === level}
+                onChange={() => dispatch({ type: "setGerman", level: level === ownGerman ? null : level })}
+                className="size-4 accent-[var(--action)]"
+              />
+              {level}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {active ? <p className="mt-4 border-l-2 border-action pl-3 text-[14px] text-action">{t.simulator.simulated}</p> : null}
     </Card>
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="mt-5">
-      <h3 className="mb-2 text-sm font-medium">{title}</h3>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+    <div className="flex items-baseline gap-2">
+      <dt className="w-24 shrink-0 text-[13px] text-pencil">{label}</dt>
+      <dd className="min-w-0 flex-1 border-b border-dotted border-ink/30 font-medium">{children}</dd>
     </div>
   );
 }
 
-/** Own skills: solid when on, struck through when off. Added skills: dashed until switched on. */
-function Chip({ on, added, onClick, children }: { on: boolean; added?: boolean; onClick: () => void; children: string }) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-5">
+      <h3 className="mb-2 font-display text-[16px] font-semibold">{title}</h3>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1">{children}</div>
+    </div>
+  );
+}
+
+/** A form checkbox: ☒ ticked in ink; skills you would add tick in action blue. */
+function Check({ checked, added, onToggle, children }: { checked: boolean; added?: boolean; onToggle: () => void; children: string }) {
   return (
     <button
       type="button"
-      aria-pressed={on}
-      onClick={onClick}
+      role="checkbox"
+      aria-checked={checked}
+      onClick={onToggle}
       className={cn(
-        "rounded-lg border px-2.5 py-1 text-sm transition-colors",
-        on && !added && "border-transparent bg-surface-muted text-text",
-        on && added && "border-transparent bg-accent-soft text-accent",
-        !on && !added && "border-border text-muted line-through decoration-muted/60",
-        !on && added && "border-dashed border-border text-muted hover:border-accent hover:text-accent",
+        "flex min-w-0 items-center gap-2 rounded-sm py-0.5 text-left text-[15px] transition-colors hover:bg-sheet",
+        !checked && "text-pencil",
+        checked && added && "text-action",
       )}
     >
-      {on && added ? "+ " : ""}
-      {children}
+      <svg viewBox="0 0 14 14" className="size-3.5 shrink-0" aria-hidden>
+        <rect x="0.75" y="0.75" width="12.5" height="12.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray={added && !checked ? "2 2" : undefined} />
+        {checked ? <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : null}
+      </svg>
+      <span className="truncate">{children}</span>
     </button>
   );
 }

@@ -6,7 +6,7 @@ import { memo } from "react";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/provider";
 import type { ScoredAnalysis } from "@/lib/simulation";
-import { Badge } from "../ui/badge";
+import { Stamp } from "../ui/stamp";
 import { ScorePill } from "./score-pill";
 
 type Move = (vacancyId: string, status: AnalysisStatus) => void;
@@ -43,17 +43,22 @@ export function AnalysesBoard({
           .filter((r) => (statuses.get(r.stored.vacancyId) ?? r.stored.status) === column)
           .sort((a, b) => b.analysis.matchScore - a.analysis.matchScore);
         return (
-          <section key={column} aria-labelledby={`col-${column}`} className="flex min-h-40 flex-col rounded-xl bg-surface-muted p-2">
-            <h3 id={`col-${column}`} className="flex items-baseline justify-between px-2 pb-2 pt-1 text-sm font-medium">
+          // Filing trays (Ablagekörbe): a recessed tray with a label edge, slips inside.
+          <section
+            key={column}
+            aria-labelledby={`col-${column}`}
+            className="flex min-h-44 flex-col rounded-md border border-rule bg-sheet-2 p-2 shadow-[inset_0_2px_4px_rgba(31,42,68,0.06)]"
+          >
+            <h3 id={`col-${column}`} className="flex items-baseline justify-between border-b border-rule px-1.5 pb-2 pt-1 font-display text-[16px] font-semibold">
               {t.status[column]}
-              <span className="tabular text-xs text-muted">{cards.length}</span>
+              <span className="tabular text-pencil">{cards.length}</span>
             </h3>
-            <ul className="flex flex-col gap-2">
+            <ul className="mt-2 flex flex-col gap-2">
               {cards.map((row) => (
                 <BoardCard key={row.stored.vacancyId} row={row} status={column} onMove={onMove} />
               ))}
             </ul>
-            {cards.length === 0 ? <p className="px-2 py-4 text-xs text-muted">{t.board.emptyColumn}</p> : null}
+            {cards.length === 0 ? <p className="px-1.5 py-4 text-[13px] text-pencil">{t.board.emptyColumn}</p> : null}
           </section>
         );
       })}
@@ -65,16 +70,17 @@ const BoardCard = memo(function BoardCard({ row, status, onMove }: { row: Scored
   const { t } = useI18n();
   const { stored, analysis, delta } = row;
   return (
-    <li className="rounded-lg border border-border bg-surface p-3">
-      {/* Score row first: titles get the full card width in narrow columns. */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
+    <li className="rounded-[4px] border border-rule bg-sheet p-3 shadow-[0_1px_0_rgba(31,42,68,0.06)]">
+      <div className="flex items-start justify-between gap-2">
         <ScorePill score={analysis.matchScore} delta={delta} />
-        <Badge tone={RECOMMENDATION_TONE[analysis.recommendation]}>{t.verdict[analysis.recommendation]}</Badge>
+        <Stamp tone={RECOMMENDATION_TONE[analysis.recommendation]} size="sm" rotate={-4}>
+          {t.verdict[analysis.recommendation]}
+        </Stamp>
       </div>
-      <Link href={`/analyses/${stored.vacancyId}`} className="mt-2 block text-sm font-medium leading-snug hover:text-accent">
+      <Link href={`/analyses/${stored.vacancyId}`} className="mt-2 block font-display text-[16px] font-semibold leading-snug hover:text-action hover:underline">
         {stored.requirements.title}
       </Link>
-      <p className="mt-0.5 text-xs text-muted">{stored.requirements.company}</p>
+      <p className="text-[13px] text-pencil">{stored.requirements.company}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {NEXT[status].map(({ action, to, primary }) => (
           <button
@@ -82,8 +88,8 @@ const BoardCard = memo(function BoardCard({ row, status, onMove }: { row: Scored
             type="button"
             onClick={() => onMove(stored.vacancyId, to)}
             className={cn(
-              "rounded-md px-2 py-1 text-xs font-medium transition-colors",
-              primary ? "bg-accent text-accent-fg hover:opacity-90" : "text-muted hover:bg-surface-muted hover:text-text",
+              "rounded-[3px] px-2 py-1 font-display text-[14px] font-semibold transition-colors",
+              primary ? "bg-action text-action-ink hover:brightness-110" : "text-pencil underline-offset-2 hover:text-ink hover:underline",
             )}
           >
             {t.board.actions[action]}

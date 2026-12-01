@@ -3,6 +3,7 @@
 import type { PipelineStep } from "@matchflow/shared";
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/provider";
+import { Stamp } from "../ui/stamp";
 
 export type StepState =
   | { kind: "waiting" }
@@ -12,7 +13,10 @@ export type StepState =
 
 export const PIPELINE_STEPS: readonly PipelineStep[] = ["extract", "redFlags", "score", "letter"];
 
-/** Numbered because the steps are a real sequence. */
+/**
+ * A Laufzettel: the slip that travels through the office and collects a stamp
+ * per station. Numbered, because the steps really are a sequence.
+ */
 export function PipelineTrace({
   states,
   offline,
@@ -24,62 +28,42 @@ export function PipelineTrace({
 }) {
   const { t } = useI18n();
   return (
-    <section aria-label={t.trace.title} aria-live="polite" className="rounded-2xl border border-border bg-surface p-5">
-      <h2 className="mb-4 text-[15px] font-semibold">{t.trace.title}</h2>
-      <ol className="space-y-0">
+    <section aria-label={t.trace.title} aria-live="polite" className="rounded-md border border-rule bg-sheet-2 p-5">
+      <h2 className="mb-3 font-display text-[20px] font-semibold">{t.trace.title}</h2>
+      <ol className="divide-y divide-dashed divide-rule border-y border-rule">
         {PIPELINE_STEPS.map((step, i) => {
           const s = states[step];
           const label = step === "extract" && offline ? t.trace.offlineExtract : t.trace.steps[step];
           return (
-            <li key={step} className="relative flex gap-3 pb-4 last:pb-0">
-              {i < PIPELINE_STEPS.length - 1 ? (
-                <span
-                  aria-hidden
-                  className={cn("absolute left-[11px] top-6 h-[calc(100%-20px)] w-px", s.kind === "done" ? "bg-good" : "bg-border")}
-                />
-              ) : null}
-              <Marker index={i + 1} state={s} />
-              <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3 pt-0.5">
-                <span className={cn("text-sm", s.kind === "waiting" ? "text-muted" : "font-medium")}>{label}</span>
-                <span className="tabular shrink-0 text-xs text-muted">
-                  {s.kind === "done"
-                    ? t.trace.ms(s.ms)
-                    : s.kind === "running"
-                      ? t.trace.running
-                      : s.kind === "skipped"
-                        ? t.trace.skipped
-                        : t.trace.waiting}
-                </span>
-              </div>
+            <li key={step} className="grid min-h-16 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
+              <span className="font-display text-[20px] font-semibold text-pencil">{i + 1}</span>
+              <span className={cn("leading-tight", s.kind === "waiting" ? "text-pencil" : "font-medium")}>
+                {label}
+                {s.kind === "running" ? (
+                  <span className="mt-0.5 block text-[13px] text-action">
+                    <span className="mr-1.5 inline-block size-2 animate-pulse rounded-full bg-action align-middle" aria-hidden />
+                    {t.trace.running}
+                  </span>
+                ) : s.kind === "skipped" ? (
+                  <span className="block text-[13px] text-pencil">{t.trace.skippedHint}</span>
+                ) : null}
+              </span>
+              <span className="text-right">
+                {s.kind === "done" ? (
+                  <Stamp tone="good" size="sm" rotate={-6 + i * 3} className="stamp-land">
+                    {`${t.trace.done} ${t.trace.ms(s.ms)}`}
+                  </Stamp>
+                ) : s.kind === "skipped" ? (
+                  <Stamp tone="ink" size="sm" rotate={4} className="opacity-50">
+                    {t.trace.skipped}
+                  </Stamp>
+                ) : null}
+              </span>
             </li>
           );
         })}
       </ol>
-      {totalMs !== null ? <p className="tabular mt-4 border-t border-border pt-3 text-sm font-medium">{t.trace.total(totalMs)}</p> : null}
+      {totalMs !== null ? <p className="tabular mt-3 font-display text-[16px] font-semibold">{t.trace.total(totalMs)}</p> : null}
     </section>
-  );
-}
-
-function Marker({ index, state }: { index: number; state: StepState }) {
-  return (
-    <span
-      className={cn(
-        "relative z-10 grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
-        state.kind === "done" && "bg-good text-white",
-        state.kind === "running" && "bg-accent text-accent-fg",
-        state.kind === "skipped" && "bg-surface-muted text-muted line-through",
-        state.kind === "waiting" && "border border-border bg-surface text-muted",
-      )}
-    >
-      {state.kind === "running" ? (
-        <span className="size-2.5 animate-spin rounded-full border-2 border-accent-fg border-t-transparent" aria-hidden />
-      ) : state.kind === "done" ? (
-        <svg viewBox="0 0 12 12" className="size-3" aria-hidden>
-          <path d="M2.5 6.5l2.2 2.2L9.5 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      ) : (
-        index
-      )}
-    </span>
   );
 }

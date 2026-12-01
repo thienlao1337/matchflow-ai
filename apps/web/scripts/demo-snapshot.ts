@@ -15,6 +15,7 @@ export async function buildSnapshot(): Promise<StoredAnalysis[]> {
   return seeded.map(({ input, result }, i) => ({
     ...result,
     status: "to_review",
+    vacancyText: input.text,
     vacancyId: `00000000-0000-4000-8000-00000000010${i}`,
     profileId: DEMO_PROFILE.id,
     sourceUrl: input.sourceUrl ?? null,

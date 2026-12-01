@@ -163,6 +163,8 @@ export const UpdateAnalysisStatusSchema = z.object({ status: AnalysisStatusSchem
 
 export const StoredAnalysisSchema = AnalysisResultSchema.extend({
   status: AnalysisStatusSchema,
+  /** The posting as submitted; the UI marks it up (highlighter / red pen). */
+  vacancyText: z.string(),
   vacancyId: z.uuid(),
   profileId: z.uuid(),
   sourceUrl: z.string().nullable(),

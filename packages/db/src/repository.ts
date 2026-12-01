@@ -29,13 +29,14 @@ function toProfile(row: ProfileRow): CandidateProfile {
 }
 
 function toStored(
-  vacancy: { id: string; sourceUrl: string | null; requirements: VacancyRequirements },
+  vacancy: { id: string; sourceUrl: string | null; rawText: string; requirements: VacancyRequirements },
   row: AnalysisRow,
 ): StoredAnalysis {
   return {
     vacancyId: vacancy.id,
     profileId: row.profileId,
     sourceUrl: vacancy.sourceUrl,
+    vacancyText: vacancy.rawText,
     requirements: vacancy.requirements,
     analysis: {
       matchScore: row.matchScore,
@@ -102,7 +103,7 @@ export function createRepository(db: Database): AnalysisStore {
       ]);
       const row = inserted[0];
       if (!row) throw new Error("Insert into analyses returned no row");
-      return toStored({ id: vacancyId, sourceUrl: input.sourceUrl ?? null, requirements }, row);
+      return toStored({ id: vacancyId, sourceUrl: input.sourceUrl ?? null, rawText: input.text, requirements }, row);
     },
 
     async listAnalyses(profileId, limit = 50): Promise<AnalysisListItem[]> {

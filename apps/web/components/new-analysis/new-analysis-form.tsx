@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { Button, buttonClass } from "../ui/button";
-import { Card } from "../ui/card";
 import { PipelineTrace } from "./pipeline-trace";
 import { useAnalysisRun } from "./use-analysis-run";
 
@@ -24,11 +23,11 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <Card>
-        <form onSubmit={onSubmit} className="space-y-5">
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div>
+        <form onSubmit={onSubmit} className="space-y-6">
           <div>
-            <p className="mb-2 text-sm font-medium">{t.form.presets}</p>
+            <p className="mb-2 font-display text-[16px] font-semibold">{t.form.presets}</p>
             <div className="flex flex-wrap gap-2">
               {PRESET_IDS.map((id) => (
                 <button
@@ -38,7 +37,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
                     setText(VACANCY_PRESETS[id].text);
                     setSourceUrl(VACANCY_PRESETS[id].sourceUrl);
                   }}
-                  className="rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:border-accent hover:text-accent"
+                  className="rounded border border-ink/25 px-3 py-1.5 text-[15px] transition-colors hover:border-action hover:text-action"
                 >
                   {t.form.presetLabels[id]}
                 </button>
@@ -46,29 +45,30 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
             </div>
           </div>
           <label className="block">
-            <span className="text-sm font-medium">{t.form.text}</span>
+            <span className="font-display text-[16px] font-semibold">{t.form.text}</span>
+            {/* Ruled paper: pitch = line-height (28px), offset = padding-top, so text sits on the lines. */}
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={13}
               required
               placeholder={t.form.placeholder}
-              className="mt-1.5 w-full rounded-xl border border-border bg-surface p-3 text-sm leading-relaxed outline-none focus:border-accent"
+              className="mt-2 w-full resize-y rounded-sm border border-rule bg-sheet bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,var(--rule)_27px,var(--rule)_28px)] bg-local bg-[position:0_8px] px-4 pt-[8px] pb-0 font-serif text-[16px] leading-[28px] outline-none focus:border-action"
             />
-            <span className="tabular text-xs text-muted">{t.form.count(text.length)}</span>
+            <span className="tabular text-[13px] text-pencil">{t.form.count(text.length)}</span>
           </label>
           <label className="block">
-            <span className="text-sm font-medium">{t.form.url}</span>
+            <span className="font-display text-[16px] font-semibold">{t.form.url}</span>
             <input
               type="url"
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
               placeholder="https://"
-              className="mt-1.5 w-full rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-accent"
+              className="mt-1 w-full border-0 border-b border-ink/40 bg-transparent px-0 py-1.5 outline-none focus:border-action"
             />
           </label>
           {phase.kind === "error" ? (
-            <p role="alert" className="rounded-lg bg-bad-bg px-3 py-2 text-sm text-bad">
+            <p role="alert" className="border-l-2 border-pen pl-3 text-pen">
               {phase.message}
             </p>
           ) : null}
@@ -76,7 +76,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
             {busy ? t.form.submitting : t.form.submit}
           </Button>
         </form>
-      </Card>
+      </div>
       <div className="space-y-3 lg:sticky lg:top-4">
         <PipelineTrace states={states} offline={offline} totalMs={totalMs} />
         {finished && phase.kind === "done" ? (

@@ -4,7 +4,7 @@ export function JsonBlock({ value, label }: { value: unknown; label: string }) {
     <pre
       aria-label={label}
       tabIndex={0}
-      className="max-h-96 overflow-auto rounded-xl bg-surface-muted p-4 font-mono text-[13px] leading-relaxed"
+      className="max-h-96 overflow-auto rounded border border-rule bg-sheet-2 p-4 font-mono text-[13px] leading-relaxed"
     >
       {JSON.stringify(value, null, 2)}
     </pre>

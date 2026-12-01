@@ -26,7 +26,7 @@ export function ThemeToggle({ initial }: { initial: Theme | null }) {
       }}
       aria-label={next === "dark" ? t.nav.themeToDark : t.nav.themeToLight}
       title={next === "dark" ? t.nav.themeToDark : t.nav.themeToLight}
-      className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-text"
+      className="grid size-8 place-items-center rounded text-pencil transition-colors hover:bg-sheet-2 hover:text-ink"
       suppressHydrationWarning
     >
       {/* Icons are swapped with CSS so the server render matches before hydration. */}

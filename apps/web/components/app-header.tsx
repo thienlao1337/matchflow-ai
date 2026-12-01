@@ -8,44 +8,58 @@ import { useI18n } from "@/lib/i18n/provider";
 import { LocaleSwitch } from "./locale-switch";
 import { ThemeToggle } from "./theme-toggle";
 
+/**
+ * Brand row on the desk, then register tabs (Registerkarten) on the folder.
+ * The active tab shares the sheet's colour and covers its top border, so it joins the page.
+ */
 export function AppHeader({ theme }: { theme: Theme | null }) {
   const { t } = useI18n();
   const path = usePathname();
-  const link = (active: boolean) =>
-    cn(
-      "rounded-lg px-3 py-1.5 text-sm transition-colors",
-      active ? "bg-surface-muted font-medium text-text" : "text-muted hover:text-text",
-    );
+  const tabs = [
+    { href: "/" as const, label: t.nav.dashboard, active: path === "/" || (path.startsWith("/analyses/") && path !== "/analyses/new") },
+    { href: "/analyses/new" as const, label: t.nav.newAnalysis, active: path === "/analyses/new" },
+  ];
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 sm:gap-4">
-        <Link href="/" className="mr-auto flex items-center gap-2 whitespace-nowrap font-semibold">
+    <header>
+      <div className="flex items-center justify-between gap-3 py-4">
+        <Link href="/" className="flex items-center gap-2.5">
           <Logo />
-          <span>MatchFlow</span>
+          <span className="font-display text-[20px] font-semibold tracking-tight">MatchFlow</span>
         </Link>
-        <nav className="flex items-center gap-1">
-          <Link href="/" className={cn(link(path === "/"), "hidden sm:block")}>
-            {t.nav.dashboard}
-          </Link>
-          <Link href="/analyses/new" className={link(path === "/analyses/new")}>
-            {t.nav.newAnalysis}
-          </Link>
-        </nav>
-        <div className="flex items-center gap-1.5 border-l border-border pl-2 sm:pl-4">
+        <div className="flex items-center gap-2">
           <LocaleSwitch />
           <ThemeToggle initial={theme} />
         </div>
       </div>
+      <nav aria-label="MatchFlow" className="-mb-px flex items-end gap-1">
+        {tabs.map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            aria-current={tab.active ? "page" : undefined}
+            className={cn(
+              "relative rounded-t-md border px-4 font-display text-[16px] font-semibold transition-colors",
+              tab.active
+                ? "z-10 border-rule border-b-sheet bg-sheet py-2.5 text-ink"
+                : "border-transparent bg-sheet-2 py-2 text-pencil hover:text-ink",
+            )}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
 
-/** Two offset bars: a vacancy and a profile lining up. */
+/** A folded sheet with a highlighter stroke: the product in one mark. */
 function Logo() {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-      <rect x="2" y="5" width="13" height="5" rx="2.5" className="fill-accent" />
-      <rect x="9" y="14" width="13" height="5" rx="2.5" className="fill-text" />
+    <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
+      <path d="M6 3h12l5 5v17H6z" className="fill-sheet stroke-ink" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M18 3v5h5" className="fill-none stroke-ink" strokeWidth="1.6" strokeLinejoin="round" />
+      <rect x="9" y="12" width="11" height="4" rx="1" className="fill-marker" transform="rotate(-4 14 14)" />
+      <path d="M9.5 20.5h7" className="stroke-ink" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }

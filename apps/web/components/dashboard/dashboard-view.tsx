@@ -58,19 +58,19 @@ export function DashboardView({ profile, analyses }: { profile: CandidateProfile
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[31px] font-semibold leading-tight tracking-tight">{t.dashboard.title}</h1>
-          <p className="text-sm text-muted">{t.dashboard.subtitle}</p>
+          <h1 className="font-display text-[39px] font-semibold leading-none tracking-tight">{t.dashboard.title}</h1>
+          <p className="mt-2 text-pencil">{t.dashboard.subtitle}</p>
         </div>
         <Link href="/analyses/new" className={buttonClass("primary")}>
           {t.dashboard.analyse}
         </Link>
       </div>
       <KpiStrip kpis={kpis} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Card className="min-w-0">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <Card className="min-w-0 border-t-0 pt-0">
           <CardHeader
             title={t.dashboard.analyses}
             aside={

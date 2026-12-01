@@ -13,11 +13,10 @@ interface Toast {
 const ToastContext = createContext<((message: string, tone?: Tone) => void) | null>(null);
 
 const TONE: Record<Tone, string> = {
-  success: "border-good/30",
-  info: "border-border",
-  error: "border-bad/40",
+  success: "border-l-good",
+  info: "border-l-action",
+  error: "border-l-pen",
 };
-const DOT: Record<Tone, string> = { success: "bg-good", info: "bg-accent", error: "bg-bad" };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -39,12 +38,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl border bg-surface px-4 py-3 text-sm shadow-lg",
+              "pointer-events-auto max-w-sm rounded-sm border border-rule border-l-4 bg-sheet px-4 py-3 text-[15px] shadow-sheet",
               "animate-[toast-in_180ms_ease-out]",
               TONE[t.tone],
             )}
           >
-            <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", DOT[t.tone])} aria-hidden />
             {t.message}
           </div>
         ))}
