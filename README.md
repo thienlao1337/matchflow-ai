@@ -4,11 +4,12 @@
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-| | |
-|---|---|
-| **Web demo** | _add your Vercel URL after the first deploy_ |
-| **Mobile (Expo Web)** | _add your Vercel URL after the first deploy_ |
-| **Expo Go** | `pnpm --filter @matchflow/mobile start --tunnel` → scan the QR code |
+**Try it locally in demo mode** (no API keys or database needed):
+
+```bash
+pnpm install && pnpm --filter @matchflow/web dev          # web: http://localhost:3000
+pnpm --filter @matchflow/mobile start --tunnel            # mobile: scan the QR code with Expo Go
+```
 
 > Without an AI key (`GOOGLE_GENERATIVE_AI_API_KEY` or `ANTHROPIC_API_KEY`) or `DATABASE_URL` the app runs in an explicit **demo mode**: a rule-based analyzer and in-memory storage, seeded with three sample vacancies. A banner says so — no output is passed off as LLM-generated.
 
