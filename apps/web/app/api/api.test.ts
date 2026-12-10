@@ -115,6 +115,7 @@ describe("API in demo mode", () => {
     expect((await patch({ skills: [] })).status).toBe(422);
     expect((await patch({ role: "admin" })).status).toBe(422);
     expect((await patch({ fullName: "X" }, "00000000-0000-4000-8000-0000000000ff")).status).toBe(404);
+    expect((await patch({ fullName: "X" }, DEMO_PROFILE.id)).status).toBe(403);
   });
 
   describe("per-analysis actions", () => {

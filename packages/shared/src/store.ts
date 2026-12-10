@@ -17,6 +17,8 @@ export interface AnalysisStore {
   listProfiles(): Promise<CandidateProfile[]>;
   getProfile(id: string): Promise<CandidateProfile | null>;
   createProfile(input: CreateCandidateProfile): Promise<CandidateProfile>;
+  /** Creates the profile under the given id unless it exists; true if it was created now. */
+  createProfileIfMissing(id: string, input: CreateCandidateProfile): Promise<boolean>;
   /** Applies the given fields; null when the profile doesn't exist. */
   updateProfile(id: string, patch: UpdateCandidateProfile): Promise<CandidateProfile | null>;
   saveAnalysis(input: VacancyInput, result: AnalysisResult): Promise<StoredAnalysis>;

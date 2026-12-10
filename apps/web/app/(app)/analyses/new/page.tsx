@@ -1,12 +1,13 @@
 import { NewAnalysisForm } from "@/components/new-analysis/new-analysis-form";
 import { Card } from "@/components/ui/card";
 import { getServerI18n } from "@/lib/i18n/server";
-import { getServices, resolveProfileId } from "@/lib/services";
+import { currentProfileId } from "@/lib/current-profile";
+import { getServices } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewAnalysisPage() {
-  const [{ t }, { analyzer }, profileId] = await Promise.all([getServerI18n(), getServices(), resolveProfileId()]);
+  const [{ t }, { analyzer }, profileId] = await Promise.all([getServerI18n(), getServices(), currentProfileId()]);
   return (
     <div className="space-y-8">
       <div className="max-w-[64ch]">

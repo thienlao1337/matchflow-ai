@@ -71,11 +71,3 @@ export async function analyzeAndStore(input: VacancyInput): Promise<{ stored: St
   );
   return { stored: await store.saveAnalysis(input, result), trace };
 }
-
-/** Profile shown in the dashboard: explicit id, else the first stored profile. */
-export async function resolveProfileId(requested?: string): Promise<string | null> {
-  const { store } = await getServices();
-  if (requested && (await store.getProfile(requested))) return requested;
-  const [first] = await store.listProfiles();
-  return first?.id ?? null;
-}

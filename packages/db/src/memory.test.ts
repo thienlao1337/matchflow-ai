@@ -62,4 +62,13 @@ describe("createMemoryStore", () => {
     expect(await store.getProfile(DEMO_PROFILE.id)).toEqual(updated);
     expect(await store.updateProfile("00000000-0000-4000-8000-00000000ffff", { fullName: "X" })).toBeNull();
   });
+
+  it("creates a profile under a given id only once", async () => {
+    const store = createMemoryStore();
+    const { id: _id, ...input } = DEMO_PROFILE;
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect(await store.createProfileIfMissing(id, input)).toBe(true);
+    expect(await store.createProfileIfMissing(id, { ...input, fullName: "Other" })).toBe(false);
+    expect((await store.getProfile(id))?.fullName).toBe(DEMO_PROFILE.fullName);
+  });
 });

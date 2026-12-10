@@ -22,6 +22,11 @@ export function createMemoryStore(seed: { profiles?: CandidateProfile[] } = {}):
       profiles.set(profile.id, profile);
       return profile;
     },
+    async createProfileIfMissing(id, input) {
+      if (profiles.has(id)) return false;
+      profiles.set(id, { ...input, id });
+      return true;
+    },
     async updateProfile(id, patch) {
       const current = profiles.get(id);
       if (!current) return null;

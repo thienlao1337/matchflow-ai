@@ -72,6 +72,11 @@ export function createRepository(db: Database): AnalysisStore {
       return toProfile(row);
     },
 
+    async createProfileIfMissing(id, input) {
+      const rows = await db.insert(profiles).values({ ...input, id }).onConflictDoNothing().returning({ id: profiles.id });
+      return rows.length > 0;
+    },
+
     async updateProfile(id, patch) {
       if (Object.keys(patch).length === 0) return this.getProfile(id);
       const [row] = await db.update(profiles).set(patch).where(eq(profiles.id, id)).returning();

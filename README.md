@@ -219,7 +219,7 @@ Caught before commit, by tests or by looking at the running app:
 - The offline analyzer is a keyword/rule engine for demo purposes; real extraction quality comes from the LLM.
 - On Gemini's free tier Google may use prompts to improve its products, and requests are rate-limited. Use a paid key for real personal data.
 - The rate limiter is in-memory (per server instance). Production would use Redis or an edge limiter.
-- Single user: no auth; profiles are created via the API or the seed script.
+- No accounts: each browser gets its own workspace (an httpOnly cookie with a random id, set in `apps/web/proxy.ts`), seeded from the read-only demo profile. Another device or cleared cookies means a fresh workspace.
 - Mobile ships a light theme only; NativeWind v5 is a release candidate. The mobile app uses the system font; the web uses IBM Plex.
 - The what-if simulator is a client-side preview and is never saved. The du letter is written on demand and not stored.
 - PDF export goes through the browser's print dialog ("Save as PDF"), not a server-side renderer.
