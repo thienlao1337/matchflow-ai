@@ -15,6 +15,7 @@ import * as analysisById from "./analyses/[id]/route";
 import * as webhookTest from "./analyses/[id]/webhook-test/route";
 import * as analyses from "./analyses/route";
 import * as health from "./health/route";
+import * as profileById from "./profiles/[id]/route";
 import * as profiles from "./profiles/route";
 
 beforeAll(() => {
@@ -93,6 +94,27 @@ describe("API in demo mode", () => {
     );
     expect(res.status).toBe(201);
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  it("edits only the given profile fields and rejects bad or unknown ones", async () => {
+    const { id: _id, ...input } = DEMO_PROFILE;
+    const created = await profiles.POST(
+      new Request("http://test/api/profiles", { method: "POST", body: JSON.stringify(input) }),
+    );
+    const { data } = z.object({ data: z.object({ id: z.uuid() }) }).parse(await created.json());
+    const patch = (body: unknown, id = data.id) =>
+      profileById.PATCH(new Request("http://test", { method: "PATCH", body: JSON.stringify(body) }), params(id));
+
+    const res = await patch({ fullName: "  Ivan Kucher ", seniority: "junior", yearsOfExperience: 1 });
+    expect(res.status).toBe(200);
+    const updated = z.object({ data: z.record(z.string(), z.unknown()) }).parse(await res.json()).data;
+    expect(updated).toMatchObject({ fullName: "Ivan Kucher", seniority: "junior", yearsOfExperience: 1 });
+    expect(updated.about).toBe(DEMO_PROFILE.about);
+    expect(updated.skills).toEqual(DEMO_PROFILE.skills);
+
+    expect((await patch({ skills: [] })).status).toBe(422);
+    expect((await patch({ role: "admin" })).status).toBe(422);
+    expect((await patch({ fullName: "X" }, "00000000-0000-4000-8000-0000000000ff")).status).toBe(404);
   });
 
   describe("per-analysis actions", () => {

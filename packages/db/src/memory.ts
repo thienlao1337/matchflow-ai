@@ -22,6 +22,13 @@ export function createMemoryStore(seed: { profiles?: CandidateProfile[] } = {}):
       profiles.set(profile.id, profile);
       return profile;
     },
+    async updateProfile(id, patch) {
+      const current = profiles.get(id);
+      if (!current) return null;
+      const updated = { ...current, ...patch };
+      profiles.set(id, updated);
+      return updated;
+    },
     async saveAnalysis(input, result) {
       const stored: StoredAnalysis = {
         ...result,

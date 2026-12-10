@@ -72,6 +72,12 @@ export function createRepository(db: Database): AnalysisStore {
       return toProfile(row);
     },
 
+    async updateProfile(id, patch) {
+      if (Object.keys(patch).length === 0) return this.getProfile(id);
+      const [row] = await db.update(profiles).set(patch).where(eq(profiles.id, id)).returning();
+      return row ? toProfile(row) : null;
+    },
+
     /**
      * neon-http has no interactive transactions; db.batch() sends both inserts
      * in one round trip and runs them atomically.

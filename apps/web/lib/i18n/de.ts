@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { PROFILE_EDITOR_DE } from "./profile-editor";
 
 /** Deutsche Oberfläche. Muss jeden Schlüssel aus en.ts liefern (vom Compiler geprüft). */
 export const de: Messages = {
@@ -74,6 +75,7 @@ export const de: Messages = {
     years: (n) => `${n} Jahre`,
     seniority: { intern: "Praktikum", junior: "Junior", mid: "Mid-Level", senior: "Senior", lead: "Lead" },
   },
+  profileEditor: PROFILE_EDITOR_DE,
   analysis: {
     back: "Zurück zur Übersicht",
     analysed: (date) => `Analysiert am ${date}`,

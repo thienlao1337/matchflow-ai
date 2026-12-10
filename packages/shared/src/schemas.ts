@@ -56,6 +56,25 @@ export type CandidateProfile = z.infer<typeof CandidateProfileSchema>;
 export const CreateCandidateProfileSchema = CandidateProfileSchema.omit({ id: true });
 export type CreateCandidateProfile = z.infer<typeof CreateCandidateProfileSchema>;
 
+/**
+ * PATCH body for a profile: the fields the dashboard lets you edit, each optional.
+ * Written out (not CreateCandidateProfileSchema.partial()) so `about`'s default
+ * can't silently wipe the stored text, and bounded because the demo is public.
+ */
+export const UpdateCandidateProfileSchema = z
+  .strictObject({
+    fullName: z.string().trim().min(1).max(120),
+    headline: z.string().trim().min(1).max(160),
+    location: z.string().trim().min(1).max(120),
+    seniority: SeniorityLevelSchema,
+    yearsOfExperience: z.number().nonnegative().max(60),
+    skills: z.array(CandidateSkillSchema.extend({ name: z.string().trim().min(1).max(40) })).min(1).max(40),
+    languages: z.array(LanguageSkillSchema).max(10),
+    about: z.string().max(2000),
+  })
+  .partial();
+export type UpdateCandidateProfile = z.infer<typeof UpdateCandidateProfileSchema>;
+
 // ---------------------------------------------------------------------------
 // Vacancy
 // ---------------------------------------------------------------------------

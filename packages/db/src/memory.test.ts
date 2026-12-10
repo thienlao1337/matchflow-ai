@@ -54,4 +54,12 @@ describe("createMemoryStore", () => {
     expect((await store.listStoredAnalyses(DEMO_PROFILE.id))[0]?.status).toBe("applied");
     expect(await store.updateStatus("00000000-0000-4000-8000-00000000ffff", "applied")).toBeNull();
   });
+
+  it("updates only the given profile fields", async () => {
+    const store = createMemoryStore({ profiles: [DEMO_PROFILE] });
+    const updated = await store.updateProfile(DEMO_PROFILE.id, { fullName: "Ivan Kucher", yearsOfExperience: 1 });
+    expect(updated).toEqual({ ...DEMO_PROFILE, fullName: "Ivan Kucher", yearsOfExperience: 1 });
+    expect(await store.getProfile(DEMO_PROFILE.id)).toEqual(updated);
+    expect(await store.updateProfile("00000000-0000-4000-8000-00000000ffff", { fullName: "X" })).toBeNull();
+  });
 });

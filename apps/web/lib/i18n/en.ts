@@ -1,4 +1,6 @@
 /** English UI copy. Its shape defines `Messages`; de.ts must provide every key. */
+import { PROFILE_EDITOR_EN } from "./profile-editor";
+
 export const en = {
   nav: {
     dashboard: "Dashboard",
@@ -72,6 +74,7 @@ export const en = {
     years: (n: number) => `${n} years`,
     seniority: { intern: "Intern", junior: "Junior", mid: "Mid-level", senior: "Senior", lead: "Lead" },
   },
+  profileEditor: PROFILE_EDITOR_EN,
   analysis: {
     back: "Back to dashboard",
     analysed: (date: string) => `Analysed ${date}`,

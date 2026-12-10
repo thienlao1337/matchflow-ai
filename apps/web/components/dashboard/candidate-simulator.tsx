@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n/provider";
 import { isSimulating, type Simulation, type SimulationAction } from "@/lib/simulation";
 import { Card, CardHeader } from "../ui/card";
+import { ProfileEditor } from "./profile-editor";
 
 const GERMAN_LEVELS: readonly LanguageLevel[] = ["B2", "C1"];
 
@@ -20,6 +21,7 @@ interface Props {
 export function CandidateSimulator({ profile, suggestions, sim, dispatch }: Props) {
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
   const ownGerman = profile.languages.find((l) => l.code === "de")?.level ?? "B2";
   const german = sim.german ?? ownGerman;
   const addedKeys = new Set(sim.added.map(normalizeSkill));
@@ -31,77 +33,97 @@ export function CandidateSimulator({ profile, suggestions, sim, dispatch }: Prop
       <CardHeader
         title={t.simulator.title}
         aside={
-          active ? (
-            <button type="button" onClick={() => dispatch({ type: "reset" })} className="font-display font-semibold text-action hover:underline">
-              {t.simulator.reset}
-            </button>
-          ) : null
+          editing ? null : (
+            <div className="flex gap-4">
+              {active ? (
+                <button type="button" onClick={() => dispatch({ type: "reset" })} className="font-display font-semibold text-action hover:underline">
+                  {t.simulator.reset}
+                </button>
+              ) : null}
+              <button type="button" onClick={() => setEditing(true)} className="font-display font-semibold text-action hover:underline">
+                {t.profileEditor.edit}
+              </button>
+            </div>
+          )
         }
       />
-      <dl className="space-y-2 border-b border-rule pb-4">
-        <Line label={t.simulator.name}>{profile.fullName}</Line>
-        <Line label={t.simulator.experience}>
-          {t.simulator.seniority[profile.seniority]}, {t.simulator.years(profile.yearsOfExperience)}
-        </Line>
-      </dl>
-      <p className="mt-4 text-[14px] text-pencil">{t.simulator.hint}</p>
-
-      <Group title={t.simulator.skills}>
-        {profile.skills.map((s) => (
-          <Check key={s.name} checked={!sim.disabled.has(normalizeSkill(s.name))} onToggle={() => dispatch({ type: "toggleOwn", skill: s.name })}>
-            {s.name}
-          </Check>
-        ))}
-      </Group>
-
-      <Group title={t.simulator.wouldAdd}>
-        {[...suggestions, ...typed].map((s) => (
-          <Check key={s} added checked={addedKeys.has(normalizeSkill(s))} onToggle={() => dispatch({ type: "toggleAdded", skill: s })}>
-            {s}
-          </Check>
-        ))}
-      </Group>
-      <form
-        className="mt-2 flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!draft.trim()) return;
-          if (!addedKeys.has(normalizeSkill(draft))) dispatch({ type: "toggleAdded", skill: draft });
-          setDraft("");
-        }}
-      >
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={t.simulator.addPlaceholder}
-          aria-label={t.simulator.addPlaceholder}
-          maxLength={40}
-          className="min-w-0 flex-1 border-0 border-b border-ink/40 bg-transparent px-0 py-1 outline-none placeholder:text-pencil focus:border-action"
+      {editing ? (
+        <ProfileEditor
+          profile={profile}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            dispatch({ type: "reset" });
+          }}
         />
-        <button type="submit" className="font-display font-semibold text-action hover:underline">
-          {t.simulator.add}
-        </button>
-      </form>
+      ) : (
+        <>
+          <dl className="space-y-2 border-b border-rule pb-4">
+            <Line label={t.simulator.name}>{profile.fullName}</Line>
+            <Line label={t.simulator.experience}>
+              {t.simulator.seniority[profile.seniority]}, {t.simulator.years(profile.yearsOfExperience)}
+            </Line>
+          </dl>
+          <p className="mt-4 text-[14px] text-pencil">{t.simulator.hint}</p>
 
-      <fieldset className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
-        <legend className="float-left font-display text-[16px] font-semibold">{t.simulator.german}</legend>
-        <div className="flex gap-4">
-          {GERMAN_LEVELS.map((level) => (
-            <label key={level} className="flex cursor-pointer items-center gap-1.5 font-display text-[16px] font-semibold">
-              <input
-                type="radio"
-                name="german"
-                checked={german === level}
-                onChange={() => dispatch({ type: "setGerman", level: level === ownGerman ? null : level })}
-                className="size-4 accent-[var(--action)]"
-              />
-              {level}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+          <Group title={t.simulator.skills}>
+            {profile.skills.map((s) => (
+              <Check key={s.name} checked={!sim.disabled.has(normalizeSkill(s.name))} onToggle={() => dispatch({ type: "toggleOwn", skill: s.name })}>
+                {s.name}
+              </Check>
+            ))}
+          </Group>
 
-      {active ? <p className="mt-4 border-l-2 border-action pl-3 text-[14px] text-action">{t.simulator.simulated}</p> : null}
+          <Group title={t.simulator.wouldAdd}>
+            {[...suggestions, ...typed].map((s) => (
+              <Check key={s} added checked={addedKeys.has(normalizeSkill(s))} onToggle={() => dispatch({ type: "toggleAdded", skill: s })}>
+                {s}
+              </Check>
+            ))}
+          </Group>
+          <form
+            className="mt-2 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!draft.trim()) return;
+              if (!addedKeys.has(normalizeSkill(draft))) dispatch({ type: "toggleAdded", skill: draft });
+              setDraft("");
+            }}
+          >
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={t.simulator.addPlaceholder}
+              aria-label={t.simulator.addPlaceholder}
+              maxLength={40}
+              className="min-w-0 flex-1 border-0 border-b border-ink/40 bg-transparent px-0 py-1 outline-none placeholder:text-pencil focus:border-action"
+            />
+            <button type="submit" className="font-display font-semibold text-action hover:underline">
+              {t.simulator.add}
+            </button>
+          </form>
+
+          <fieldset className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
+            <legend className="float-left font-display text-[16px] font-semibold">{t.simulator.german}</legend>
+            <div className="flex gap-4">
+              {GERMAN_LEVELS.map((level) => (
+                <label key={level} className="flex cursor-pointer items-center gap-1.5 font-display text-[16px] font-semibold">
+                  <input
+                    type="radio"
+                    name="german"
+                    checked={german === level}
+                    onChange={() => dispatch({ type: "setGerman", level: level === ownGerman ? null : level })}
+                    className="size-4 accent-[var(--action)]"
+                  />
+                  {level}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {active ? <p className="mt-4 border-l-2 border-action pl-3 text-[14px] text-action">{t.simulator.simulated}</p> : null}
+        </>
+      )}
     </Card>
   );
 }

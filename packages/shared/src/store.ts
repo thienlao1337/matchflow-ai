@@ -4,6 +4,7 @@ import type {
   AnalysisResult,
   CandidateProfile,
   CreateCandidateProfile,
+  UpdateCandidateProfile,
   StoredAnalysis,
   VacancyInput,
 } from "./schemas";
@@ -16,6 +17,8 @@ export interface AnalysisStore {
   listProfiles(): Promise<CandidateProfile[]>;
   getProfile(id: string): Promise<CandidateProfile | null>;
   createProfile(input: CreateCandidateProfile): Promise<CandidateProfile>;
+  /** Applies the given fields; null when the profile doesn't exist. */
+  updateProfile(id: string, patch: UpdateCandidateProfile): Promise<CandidateProfile | null>;
   saveAnalysis(input: VacancyInput, result: AnalysisResult): Promise<StoredAnalysis>;
   listAnalyses(profileId: string, limit?: number): Promise<AnalysisListItem[]>;
   /** Full analyses incl. requirements — the dashboard re-scores them client-side (what-if). */
