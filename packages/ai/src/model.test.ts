@@ -10,7 +10,7 @@ describe("resolveModelConfig", () => {
   it("uses Gemini's free-tier model when only a Gemini key is set", () => {
     expect(resolveModelConfig({ GOOGLE_GENERATIVE_AI_API_KEY: "g" })).toEqual({
       provider: "google",
-      modelId: "gemini-2.5-flash-lite",
+      modelId: "gemini-3.5-flash-lite",
     });
   });
 
@@ -37,7 +37,7 @@ describe("resolveModelConfig", () => {
 
 describe("createModel", () => {
   it("builds the provider's model", () => {
-    const model = createModel({ provider: "google", modelId: "gemini-2.5-flash-lite" });
+    const model = createModel({ provider: "google", modelId: "gemini-3.5-flash-lite" });
     expect(typeof model === "object" && model.provider).toMatch(/google/);
   });
 });

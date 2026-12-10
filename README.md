@@ -162,7 +162,7 @@ pnpm --filter @matchflow/db db:seed         # demo profile with a fixed id
 
 | Variable | Effect |
 |---|---|
-| `GOOGLE_GENERATIVE_AI_API_KEY` | switches from the offline analyzer to Gemini (`gemini-2.5-flash-lite`, free tier) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | switches from the offline analyzer to Gemini (`gemini-3.5-flash-lite`, free tier) |
 | `ANTHROPIC_API_KEY` | switches to Claude (`claude-opus-5-5`, paid) |
 | `AI_PROVIDER` | optional, `google` or `anthropic` when both keys are set (default: Gemini) |
 | `MATCHFLOW_MODEL` | optional, overrides the model id |

@@ -5,6 +5,7 @@ import {
   createOfflineAnalyzer,
   resolveModelConfig,
   runMatchPipeline,
+  withFallback,
   type Analyzer,
 } from "@matchflow/ai";
 import { createDb, createRepository } from "@matchflow/db";
@@ -33,8 +34,13 @@ async function seedMemoryStore(store: AnalysisStore): Promise<void> {
 export async function createServices(env: Env): Promise<Services> {
   // Gemini (free tier) or Claude, whichever key is set; rule-based demo analyzer otherwise.
   const model = resolveModelConfig(env);
+  // If the model call fails (outage, retired model, quota), the rule-based analyzer answers instead.
   const analyzer = model
-    ? createLlmAnalyzer(createModel(model), `${PROVIDER_LABEL[model.provider]} (${model.modelId})`)
+    ? withFallback(
+        createLlmAnalyzer(createModel(model), `${PROVIDER_LABEL[model.provider]} (${model.modelId})`),
+        createOfflineAnalyzer(),
+        (step, error) => console.error(`[analyzer] ${step} failed, using rule-based fallback`, error),
+      )
     : createOfflineAnalyzer();
   if (env.DATABASE_URL) {
     return {

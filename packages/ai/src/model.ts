@@ -5,11 +5,11 @@ import type { LanguageModel } from "ai";
 export type AiProvider = "google" | "anthropic";
 
 /**
- * Gemini 2.5 Flash-Lite has a free tier on the Gemini API (note: free-tier
+ * Gemini Flash-Lite has a free tier on the Gemini API (note: free-tier
  * prompts may be used by Google to improve its products). Claude is paid.
  */
 export const DEFAULT_MODEL_IDS: Record<AiProvider, string> = {
-  google: "gemini-2.5-flash-lite",
+  google: "gemini-3.5-flash-lite",
   anthropic: "claude-opus-5-5",
 };
 

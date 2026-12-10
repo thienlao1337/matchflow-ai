@@ -35,3 +35,37 @@ export function createLlmAnalyzer(model: LanguageModel, label = "LLM"): Analyzer
       generateCoverLetter(model, profile, vacancy, analysis, style),
   };
 }
+
+export type AnalyzerStep = "extract" | "writeLetter";
+
+/**
+ * Runs the primary analyzer and, if a call throws (provider outage, retired
+ * model, quota, malformed output), answers that call with the fallback instead.
+ * The user still gets a result; `onError` reports what failed.
+ */
+export function withFallback(
+  primary: Analyzer,
+  fallback: Analyzer,
+  onError: (step: AnalyzerStep, error: unknown) => void = () => {},
+): Analyzer {
+  return {
+    mode: primary.mode,
+    label: primary.label,
+    async extract(text) {
+      try {
+        return await primary.extract(text);
+      } catch (error) {
+        onError("extract", error);
+        return fallback.extract(text);
+      }
+    },
+    async writeLetter(profile, vacancy, analysis, style) {
+      try {
+        return await primary.writeLetter(profile, vacancy, analysis, style);
+      } catch (error) {
+        onError("writeLetter", error);
+        return fallback.writeLetter(profile, vacancy, analysis, style);
+      }
+    },
+  };
+}
