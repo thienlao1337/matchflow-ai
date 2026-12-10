@@ -4,7 +4,9 @@
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-**Try it locally in demo mode** (no API keys or database needed):
+**Live demo: [matchflow-ai.vercel.app](https://matchflow-ai.vercel.app)** (web dashboard on Vercel; the banner shows whether it runs with Gemini or in demo mode)
+
+**Or try it locally in demo mode** (no API keys or database needed):
 
 ```bash
 pnpm install && pnpm --filter @matchflow/web dev          # web: http://localhost:3000
