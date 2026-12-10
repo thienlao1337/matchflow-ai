@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "demo:snapshot": "tsx scripts/demo-snapshot.ts"
+    "demo:snapshot": "tsx scripts/demo-snapshot.ts",
+    "db:prepare": "tsx scripts/prepare-db.ts"
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.1",

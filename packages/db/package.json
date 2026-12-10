@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./memory": "./src/memory.ts"
+    "./memory": "./src/memory.ts",
+    "./prepare": "./src/prepare.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

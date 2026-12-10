@@ -179,7 +179,7 @@ pnpm lint && pnpm typecheck && pnpm test
 
 Two Vercel projects from the same repository:
 
-1. **Web** — Root Directory `apps/web` (config in `apps/web/vercel.json`). Add the env vars above; without them the deploy runs in demo mode.
+1. **Web** — Root Directory `apps/web` (config in `apps/web/vercel.json`). Add the env vars above; without them the deploy runs in demo mode. With `DATABASE_URL` set (e.g. Neon from the Vercel Storage tab), the build first runs `db:prepare`: migrations, the demo profile and the demo analyses, idempotently. Use Postgres for a public deploy: the in-memory store lives in one serverless instance, so a request served by another instance won't see analyses created elsewhere.
 2. **Mobile web preview** — Root Directory `apps/mobile` (static Expo Web export, `apps/mobile/vercel.json`). Set `EXPO_PUBLIC_API_URL` to the web deployment's URL.
 
 ## Testing

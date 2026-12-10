@@ -17,7 +17,7 @@ import {
   type StoredAnalysis,
   type VacancyInput,
 } from "@matchflow/shared";
-import { buildDemoAnalyses } from "./demo-seed";
+import { seedDemoAnalyses } from "./demo-seed";
 import { readEnv, type Env } from "./env";
 
 export interface Services {
@@ -25,10 +25,6 @@ export interface Services {
   analyzer: Analyzer;
   storage: "postgres" | "memory";
   webhookUrl: string | undefined;
-}
-
-async function seedMemoryStore(store: AnalysisStore): Promise<void> {
-  for (const { input, result } of await buildDemoAnalyses()) await store.saveAnalysis(input, result);
 }
 
 export async function createServices(env: Env): Promise<Services> {
@@ -52,7 +48,7 @@ export async function createServices(env: Env): Promise<Services> {
   }
   const store = createMemoryStore({ profiles: [DEMO_PROFILE] });
   // Same seed as the mobile snapshot (lib/demo-seed.ts): fast, free and deterministic.
-  await seedMemoryStore(store);
+  await seedDemoAnalyses(store);
   return { store, analyzer, storage: "memory", webhookUrl: env.MATCH_WEBHOOK_URL };
 }
 

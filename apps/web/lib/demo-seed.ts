@@ -1,5 +1,11 @@
 import { createOfflineAnalyzer, runMatchPipeline } from "@matchflow/ai";
-import { DEMO_PROFILE, DEMO_VACANCIES, type AnalysisResult, type VacancyInput } from "@matchflow/shared";
+import {
+  DEMO_PROFILE,
+  DEMO_VACANCIES,
+  type AnalysisResult,
+  type AnalysisStore,
+  type VacancyInput,
+} from "@matchflow/shared";
 
 /**
  * The single source of demo analyses: seeds the web's in-memory store and is
@@ -14,4 +20,16 @@ export async function buildDemoAnalyses(): Promise<Array<{ input: VacancyInput; 
     out.push({ input, result });
   }
   return out;
+}
+
+/**
+ * Saves the demo analyses unless the demo profile already has some, so it can
+ * run on every cold start (memory) or every deploy (Postgres) without duplicates.
+ * Returns how many analyses were written.
+ */
+export async function seedDemoAnalyses(store: AnalysisStore): Promise<number> {
+  if ((await store.listAnalyses(DEMO_PROFILE.id, 1)).length > 0) return 0;
+  const demo = await buildDemoAnalyses();
+  for (const { input, result } of demo) await store.saveAnalysis(input, result);
+  return demo.length;
 }
