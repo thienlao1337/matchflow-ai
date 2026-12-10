@@ -124,7 +124,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A form checkbox: ☒ ticked in ink; skills you would add tick in action blue. */
+/** A form checkbox: a tick in ink; skills you would add tick in action blue. */
 function Check({ checked, added, onToggle, children }: { checked: boolean; added?: boolean; onToggle: () => void; children: string }) {
   return (
     <button
@@ -140,7 +140,7 @@ function Check({ checked, added, onToggle, children }: { checked: boolean; added
     >
       <svg viewBox="0 0 14 14" className="size-3.5 shrink-0" aria-hidden>
         <rect x="0.75" y="0.75" width="12.5" height="12.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray={added && !checked ? "2 2" : undefined} />
-        {checked ? <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : null}
+        {checked ? <path d="M3 7.4l2.6 2.6L11 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /> : null}
       </svg>
       <span className="truncate">{children}</span>
     </button>

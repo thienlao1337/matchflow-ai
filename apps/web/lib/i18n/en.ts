@@ -8,12 +8,12 @@ export const en = {
     themeToDark: "Switch to dark theme",
   },
   demo: {
-    banner: "Demo mode",
-    offline: "rule-based analyzer (set GOOGLE_GENERATIVE_AI_API_KEY for Gemini)",
-    llm: (model: string) => `${model} analyzer`,
-    memory: "in-memory storage (no DATABASE_URL)",
+    banner: "Public demo",
+    offline: "rule-based analyzer, no AI key configured",
+    llm: (model: string) => `analysis by ${model}`,
+    memory: "sample data kept in memory",
     postgres: "Postgres",
-    resets: "Data resets on restart.",
+    resets: "The board resets from time to time.",
   },
   dashboard: {
     title: "Applications",

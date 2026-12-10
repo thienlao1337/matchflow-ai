@@ -10,12 +10,12 @@ export const de: Messages = {
     themeToDark: "Zum dunklen Design wechseln",
   },
   demo: {
-    banner: "Demo-Modus",
-    offline: "regelbasierte Analyse (für Gemini GOOGLE_GENERATIVE_AI_API_KEY setzen)",
+    banner: "Öffentliche Demo",
+    offline: "regelbasierte Analyse, kein KI-Schlüssel hinterlegt",
     llm: (model) => `Analyse mit ${model}`,
-    memory: "Speicherung im Arbeitsspeicher (keine DATABASE_URL)",
+    memory: "Beispieldaten im Arbeitsspeicher",
     postgres: "Postgres",
-    resets: "Daten werden beim Neustart zurückgesetzt.",
+    resets: "Die Übersicht wird regelmäßig zurückgesetzt.",
   },
   dashboard: {
     title: "Bewerbungen",
