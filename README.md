@@ -31,6 +31,8 @@ Sample export: [`docs/anschreiben-din5008.pdf`](docs/anschreiben-din5008.pdf)
 
 </details>
 
+> **How this was built:** developed with Claude Code as a coding agent; the architecture, the review of every change and the tests are my responsibility.
+
 ## Features
 
 | | Web | Mobile |
