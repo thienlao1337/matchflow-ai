@@ -2,6 +2,13 @@
 import { PROFILE_EDITOR_EN } from "./profile-editor";
 
 export const en = {
+  meta: {
+    title: "MatchFlow AI",
+    description: "Analyse job postings, score your fit and draft a German cover letter.",
+    ogTagline: "Paste a vacancy. See how well you fit. Get a German cover letter draft.",
+    ogAlt: "MatchFlow AI: job posting analysis and cover letter drafts",
+    ogChips: ["Match score", "Anschreiben", "EN / DE"],
+  },
   nav: {
     dashboard: "Dashboard",
     newAnalysis: "New analysis",

@@ -9,12 +9,27 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { getLocale, getTheme } from "@/lib/i18n/server";
+import { getLocale, getServerI18n, getTheme } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "MatchFlow AI",
-  description: "Analyse job postings, score your fit and draft a German cover letter.",
-};
+const SITE_URL = "https://matchflow-ai.vercel.app";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getServerI18n();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: t.meta.title,
+    description: t.meta.description,
+    openGraph: {
+      type: "website",
+      siteName: "MatchFlow AI",
+      title: t.meta.title,
+      description: t.meta.description,
+      url: "/",
+      locale: locale === "de" ? "de_DE" : "en_GB",
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [locale, theme] = await Promise.all([getLocale(), getTheme()]);

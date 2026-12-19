@@ -3,6 +3,13 @@ import { PROFILE_EDITOR_DE } from "./profile-editor";
 
 /** Deutsche Oberfläche. Muss jeden Schlüssel aus en.ts liefern (vom Compiler geprüft). */
 export const de: Messages = {
+  meta: {
+    title: "MatchFlow AI",
+    description: "Stellenanzeigen analysieren, Passung bewerten und ein Anschreiben entwerfen.",
+    ogTagline: "Stellenanzeige einfügen, Passung sehen, Entwurf für das Anschreiben bekommen.",
+    ogAlt: "MatchFlow AI: Analyse von Stellenanzeigen und Entwürfe für Anschreiben",
+    ogChips: ["Passung", "Anschreiben", "DE / EN"],
+  },
   nav: {
     dashboard: "Übersicht",
     newAnalysis: "Neue Analyse",
