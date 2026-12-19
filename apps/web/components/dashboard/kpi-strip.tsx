@@ -1,15 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import type { Kpis } from "@/lib/kpis";
 import { useI18n } from "@/lib/i18n/provider";
 import { AnimatedNumber } from "../animated-number";
 
-function Metric({ label, value, hint }: { label: string; value: ReactNode; hint: string }) {
+function Metric({ label, value, hint, wordy = false }: { label: string; value: ReactNode; hint: string; wordy?: boolean }) {
+  // A skill name like "Kubernetes" doesn't fit a phone's half-width column at full size.
+  const size = wordy ? "break-words text-[27px] sm:truncate sm:text-[39px]" : "truncate text-[39px]";
   return (
     <div className="min-w-0 bg-sheet py-3 pr-4 sm:pl-5 sm:first:pl-0">
       <dt className="text-[13px] text-pencil">{label}</dt>
-      <dd className="truncate font-display text-[39px] font-semibold leading-none tracking-tight">{value}</dd>
+      <dd className={cn("font-display font-semibold leading-none tracking-tight", size)}>{value}</dd>
       <dd className="mt-1 text-[13px] text-pencil">{hint}</dd>
     </div>
   );
@@ -29,6 +32,7 @@ export function KpiStrip({ kpis }: { kpis: Kpis }) {
       <Metric label={t.kpi.applied} value={<AnimatedNumber value={kpis.applied} />} hint={t.kpi.appliedHint(kpis.shortlisted)} />
       <Metric
         label={t.kpi.gap}
+        wordy
         value={kpis.topGap ? <span className="mark-missing">{kpis.topGap.skill}</span> : t.kpi.gapNone}
         hint={kpis.topGap ? t.kpi.gapHint(kpis.topGap.count) : " "}
       />
