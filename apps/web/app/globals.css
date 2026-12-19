@@ -22,7 +22,7 @@
   --pen-soft: #fbe3e6;
   --good: #00835b; /* RAL 6024 Verkehrsgrün */
   --good-soft: #dcefe6;
-  --warn: #c55a0b; /* RAL 2011 Tieforange, darkened for text contrast */
+  --warn: #a84d08; /* RAL 2011 Tieforange, darkened to pass WCAG AA (4.5:1) on paper and warn-soft */
   --warn-soft: #fbe8d8;
   --bad: #c1121c; /* RAL 3020 Verkehrsrot */
   --bad-soft: #f9e1e2;

@@ -73,7 +73,7 @@ export function RequirementsView({ stored }: { stored: StoredAnalysis }) {
               )}
             </p>
           </div>
-          <aside className="border-l-2 border-pen/40 pl-4">
+          <div className="border-l-2 border-pen/40 pl-4">
             <h3 className="mb-2 font-display text-[16px] font-semibold text-pen">{t.extracted.notes}</h3>
             {analysis.redFlags.length ? (
               <ul className="space-y-2 font-serif text-[16px] italic text-pen">
@@ -94,7 +94,7 @@ export function RequirementsView({ stored }: { stored: StoredAnalysis }) {
                 <dd>{req.languages.length ? req.languages.map((l) => `${l.code.toUpperCase()} ${l.level}`).join(", ") : t.analysis.notSpecified}</dd>
               </div>
             </dl>
-          </aside>
+          </div>
         </div>
       ) : mode === "raw" ? (
         <div className="space-y-3">
