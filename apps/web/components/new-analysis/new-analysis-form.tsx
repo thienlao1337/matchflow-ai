@@ -27,7 +27,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
       <div>
         <form onSubmit={onSubmit} className="space-y-6">
           <div>
-            <p className="mb-2 font-display text-[16px] font-medium">{t.form.presets}</p>
+            <p className="mb-2 font-display text-[16px] font-bold">{t.form.presets}</p>
             <div className="flex flex-wrap gap-2">
               {PRESET_IDS.map((id) => (
                 <button
@@ -37,7 +37,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
                     setText(VACANCY_PRESETS[id].text);
                     setSourceUrl(VACANCY_PRESETS[id].sourceUrl);
                   }}
-                  className="rounded-lg border border-pencil/50 px-3 py-1.5 text-[15px] font-medium transition-colors hover:bg-action-soft hover:text-ink"
+                  className="rounded-lg border border-pencil/50 px-3 py-1.5 text-[15px] font-bold transition-colors hover:bg-action-soft hover:text-ink"
                 >
                   {t.form.presetLabels[id]}
                 </button>
@@ -45,7 +45,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
             </div>
           </div>
           <label className="block">
-            <span className="font-display text-[16px] font-medium">{t.form.text}</span>
+            <span className="font-display text-[16px] font-bold">{t.form.text}</span>
             {/* Ruled paper: pitch = line-height (28px), offset = padding-top, so text sits on the lines. */}
             <textarea
               value={text}
@@ -58,7 +58,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
             <span className="tabular text-[13px] text-pencil">{t.form.count(text.length)}</span>
           </label>
           <label className="block">
-            <span className="font-display text-[16px] font-medium">{t.form.url}</span>
+            <span className="font-display text-[16px] font-bold">{t.form.url}</span>
             <input
               type="url"
               value={sourceUrl}

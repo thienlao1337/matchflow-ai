@@ -49,7 +49,7 @@ export function AnalysesBoard({
             aria-labelledby={`col-${column}`}
             className="flex min-h-44 flex-col rounded-2xl bg-sheet-2 p-2"
           >
-            <h3 id={`col-${column}`} className="flex items-baseline justify-between border-b border-rule px-1.5 pb-2 pt-1 font-display text-[16px] font-medium">
+            <h3 id={`col-${column}`} className="flex items-baseline justify-between border-b border-rule px-1.5 pb-2 pt-1 font-display text-[16px] font-bold">
               {t.status[column]}
               <span className="tabular text-pencil">{cards.length}</span>
             </h3>
@@ -77,7 +77,7 @@ const BoardCard = memo(function BoardCard({ row, status, onMove }: { row: Scored
           {t.verdict[analysis.recommendation]}
         </Stamp>
       </div>
-      <Link href={`/analyses/${stored.vacancyId}`} className="mt-2 block font-display text-[16px] font-medium leading-snug hover:text-action hover:underline">
+      <Link href={`/analyses/${stored.vacancyId}`} className="mt-2 block font-display text-[16px] font-bold leading-snug hover:text-action hover:underline">
         {stored.requirements.title}
       </Link>
       <p className="text-[13px] text-pencil">{stored.requirements.company}</p>
@@ -88,8 +88,8 @@ const BoardCard = memo(function BoardCard({ row, status, onMove }: { row: Scored
             type="button"
             onClick={() => onMove(stored.vacancyId, to)}
             className={cn(
-              "rounded-full px-3 py-1 font-display text-[14px] font-medium transition-colors",
-              primary ? "bg-action text-action-ink hover:brightness-110" : "text-pencil underline-offset-2 hover:text-ink hover:underline",
+              "rounded-[10px] px-3 py-1 font-display text-[14px] font-bold transition-colors",
+              primary ? "bg-control text-control-ink hover:bg-control-pressed" : "text-pencil underline-offset-2 hover:text-ink hover:underline",
             )}
           >
             {t.board.actions[action]}

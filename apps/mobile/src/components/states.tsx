@@ -15,7 +15,7 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry: () => vo
     <View className="flex-1 items-center justify-center gap-3 bg-page p-6">
       <Text className="font-display text-center text-xl text-ink">{t.errorTitle}</Text>
       <Text className="font-sans text-center text-sm text-pencil">{error.message}</Text>
-      <Pressable onPress={onRetry} className="rounded-full bg-action px-6 py-3">
+      <Pressable onPress={onRetry} className="rounded-[10px] bg-action px-5 py-3">
         <Text className="font-display text-[17px] text-action-ink">{t.retry}</Text>
       </Pressable>
     </View>

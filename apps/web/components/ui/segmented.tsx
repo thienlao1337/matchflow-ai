@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/cn";
 
-/** Switch between two to four views: a Material 3 segmented button. */
+/** Switch between two to four views: compact tabs, the chosen one filled (TripLedger). */
 export function Segmented<T extends string>({
   options,
   value,
@@ -17,7 +17,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex overflow-hidden rounded-full border border-pencil/50">
+    <div role="group" aria-label={label} className="inline-flex gap-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -25,9 +25,9 @@ export function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "font-display font-medium transition-colors [&+&]:border-l [&+&]:border-pencil/50",
+            "rounded-[10px] font-display font-bold transition-colors",
             size === "sm" ? "px-3 py-1 text-[14px]" : "px-4 py-1.5 text-[15px]",
-            o.value === value ? "bg-action-soft text-ink" : "text-pencil hover:bg-sheet-2 hover:text-ink",
+            o.value === value ? "bg-selected text-selected-ink" : "text-pencil hover:bg-sheet-2 hover:text-ink",
           )}
         >
           {o.label}

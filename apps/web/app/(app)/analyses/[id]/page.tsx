@@ -20,7 +20,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-[13px] text-pencil">{label}</dt>
-      <dd className="font-medium">{children}</dd>
+      <dd className="font-bold">{children}</dd>
     </div>
   );
 }
@@ -42,7 +42,7 @@ export default async function AnalysisPage({ params }: { params: Promise<{ id: s
 
       <header className="grid gap-8 md:grid-cols-[minmax(0,1fr)_280px] md:items-start">
         <div className="min-w-0 space-y-5">
-          <h1 className="font-display text-[31px] font-medium leading-[1.1] tracking-tight sm:text-[39px]">{req.title}</h1>
+          <h1 className="font-display text-[31px] font-bold leading-[1.1] tracking-tight sm:text-[39px]">{req.title}</h1>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
             <Field label={t.analysis.company}>{req.company}</Field>
             <Field label={t.analysis.location}>{req.location}</Field>

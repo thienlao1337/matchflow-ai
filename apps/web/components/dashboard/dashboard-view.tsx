@@ -61,7 +61,7 @@ export function DashboardView({ profile, analyses }: { profile: CandidateProfile
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[39px] font-medium leading-none tracking-tight">{t.dashboard.title}</h1>
+          <h1 className="font-display text-[39px] font-bold leading-none tracking-tight">{t.dashboard.title}</h1>
           <p className="mt-2 text-pencil">{t.dashboard.subtitle}</p>
         </div>
         <Link href="/analyses/new" className={buttonClass("primary")}>

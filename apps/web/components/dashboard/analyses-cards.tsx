@@ -19,7 +19,7 @@ export function AnalysesCards({ rows, statuses }: { rows: ScoredAnalysis[]; stat
           <li key={stored.vacancyId} className={status === "skipped" ? "py-4 text-pencil" : "py-4"}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/analyses/${stored.vacancyId}`} className="font-display text-[17px] font-medium leading-snug hover:text-action hover:underline">
+                <Link href={`/analyses/${stored.vacancyId}`} className="font-display text-[17px] font-bold leading-snug hover:text-action hover:underline">
                   {stored.requirements.title}
                 </Link>
                 <div className="text-[13px] text-pencil">

@@ -11,7 +11,7 @@ export default async function NewAnalysisPage() {
   return (
     <div className="space-y-8">
       <div className="max-w-[64ch]">
-        <h1 className="font-display text-[39px] font-medium leading-none tracking-tight">{t.form.title}</h1>
+        <h1 className="font-display text-[39px] font-bold leading-none tracking-tight">{t.form.title}</h1>
         <p className="mt-3 text-pencil">{t.form.subtitle}</p>
       </div>
       {profileId ? (

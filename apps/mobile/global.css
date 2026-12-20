@@ -3,18 +3,19 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
-/* Identity "Bewerbungsmappe" — same tokens as apps/web/app/globals.css (light theme),
-   surfaces and action colour from the KeyVault 2FA app (Material 3). */
+/* Identity "Bewerbungsmappe" in the look shared with TripLedger: soft panels, graphite
+   controls and Mulish. Same tokens as apps/web/app/globals.css (light theme); on mobile
+   `action` is the graphite control colour, `action-soft` the periwinkle tint. */
 @theme {
-  --color-page: #f9f9ff;
-  --color-sheet: #f3f3fa;
-  --color-sheet-2: #e7e8ee;
-  --color-rule: #c4c6cf;
-  --color-ink: #191c20;
-  --color-pencil: #44474e;
-  --color-action: #2b5ea7;
+  --color-page: #e6e9f0;
+  --color-sheet: #f8f9fb;
+  --color-sheet-2: #eceef4;
+  --color-rule: #d8dce5;
+  --color-ink: #1c1e23;
+  --color-pencil: #5d6371;
+  --color-action: #25272c;
   --color-action-ink: #ffffff;
-  --color-action-soft: #d7e3ff;
+  --color-action-soft: #dce1f5;
   --color-marker: #ffe14d;
   --color-pen: #c8102e;
   --color-pen-soft: #fbe3e6;
@@ -26,10 +27,10 @@
   --color-bad-soft: #f9e1e2;
 
   /* Loaded with useFonts in src/app/_layout.tsx; one family per weight on native. */
-  --font-sans: "Roboto_400Regular";
-  --font-sans-medium: "Roboto_500Medium";
-  --font-display: "Roboto_500Medium";
-  --font-display-bold: "Roboto_700Bold";
+  --font-sans: "Mulish_400Regular";
+  --font-sans-medium: "Mulish_600SemiBold";
+  --font-display: "Mulish_700Bold";
+  --font-display-bold: "Mulish_800ExtraBold";
   --font-mono: "RobotoMono_400Regular";
   --font-serif: "SourceSerif4_400Regular";
   --font-serif-semibold: "SourceSerif4_600SemiBold";

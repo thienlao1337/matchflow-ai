@@ -1,5 +1,5 @@
 import "../../global.css";
-import { Roboto_400Regular, Roboto_500Medium, Roboto_700Bold } from "@expo-google-fonts/roboto";
+import { Mulish_400Regular, Mulish_600SemiBold, Mulish_700Bold, Mulish_800ExtraBold } from "@expo-google-fonts/mulish";
 import { RobotoMono_400Regular } from "@expo-google-fonts/roboto-mono";
 import { SourceSerif4_400Regular, SourceSerif4_600SemiBold } from "@expo-google-fonts/source-serif-4";
 import { useFonts } from "expo-font";
@@ -17,8 +17,8 @@ import { StatusesProvider } from "@/lib/statuses";
 void SplashScreen.preventAutoHideAsync();
 
 // Same surfaces as the KeyVault 2FA app (Material 3).
-const PAGE = "#f9f9ff";
-const INK = "#191c20";
+const PAGE = "#e6e9f0";
+const INK = "#1c1e23";
 
 function Screens() {
   const { t } = useI18n();
@@ -27,7 +27,7 @@ function Screens() {
       screenOptions={{
         headerShadowVisible: false,
         headerStyle: { backgroundColor: PAGE },
-        headerTitleStyle: { fontFamily: "Roboto_400Regular", fontSize: 22 },
+        headerTitleStyle: { fontFamily: "Mulish_800ExtraBold", fontSize: 20 },
         headerTintColor: INK,
         contentStyle: { backgroundColor: PAGE },
         headerRight: () => <LocaleToggle />,
@@ -43,9 +43,10 @@ function Screens() {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    Roboto_400Regular,
-    Roboto_500Medium,
-    Roboto_700Bold,
+    Mulish_400Regular,
+    Mulish_600SemiBold,
+    Mulish_700Bold,
+    Mulish_800ExtraBold,
     RobotoMono_400Regular,
     SourceSerif4_400Regular,
     SourceSerif4_600SemiBold,

@@ -33,9 +33,9 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@expo-google-fonts/roboto':
-        specifier: ^0.4.3
-        version: 0.4.3
+      '@expo-google-fonts/mulish':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo-google-fonts/roboto-mono':
         specifier: ^0.4.2
         version: 0.4.2
@@ -136,10 +136,7 @@ importers:
       '@fontsource-variable/source-serif-4':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/roboto':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/roboto-mono':
+      '@fontsource/mulish':
         specifier: ^5.3.1
         version: 5.3.1
       '@matchflow/ai':
@@ -1063,11 +1060,11 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
+  '@expo-google-fonts/mulish@0.4.2':
+    resolution: {integrity: sha512-89tkBww9zl5YVTdCLMp+I7XfjsoqUxw8iU7swOqhCOafwr0Ldr01Xd4SmMr+/mizz+pIECGPU8826bgjx8vDDQ==}
+
   '@expo-google-fonts/roboto-mono@0.4.2':
     resolution: {integrity: sha512-TkWqMKicHKbWclt3dZuzHgBXE4OZgenz+Bp8XT26/wKcWvUXnzGvS7C140QYCsq+CKZsa+0JTZppq2Wfyx0SCQ==}
-
-  '@expo-google-fonts/roboto@0.4.3':
-    resolution: {integrity: sha512-kX3wmpmu06fN1yOwYWMdjYJWNUYW6xUiAGeHbvPzzSEb3A3j23JelQ3tAgwQNKgEKRq6wtMmzixy2r7y9c8dsA==}
 
   '@expo-google-fonts/source-serif-4@0.4.2':
     resolution: {integrity: sha512-7X2w5KT0n/pxRXr5Ogv6W35D004IbCXUouTCr9VCh9bSlSWbryyvk8/ovXNOaJLOJV8QeIDnX0hIppgH0UZ8sA==}
@@ -1276,11 +1273,8 @@ packages:
   '@fontsource-variable/source-serif-4@5.3.1':
     resolution: {integrity: sha512-4Rtay22SC4lMvw11r/+9kxANB6P3M0X8s1NudBC2v0J1KU2y3DcMoNcT3lBoZ/CqLirzf+StlO6UlJilyrvaUg==}
 
-  '@fontsource/roboto-mono@5.3.1':
-    resolution: {integrity: sha512-yjxz2b7hK2UgC+cL2GTslEH5lQwSiG9kjryGvUek1lySCq/3Z04k4CqDeho0CAEo/v9zGDXK7HFZ/F3tt47HsA==}
-
-  '@fontsource/roboto@5.3.1':
-    resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
+  '@fontsource/mulish@5.3.1':
+    resolution: {integrity: sha512-W8ZrGEzA0bb7WtdX4yG0lP5cWj+6dpmqLwEB0ScQfWrSP8Dbc8tHak0fGWIgNnTnBrMcRckIelhszUKJPvv0gQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5336,9 +5330,9 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@expo-google-fonts/roboto-mono@0.4.2': {}
+  '@expo-google-fonts/mulish@0.4.2': {}
 
-  '@expo-google-fonts/roboto@0.4.3': {}
+  '@expo-google-fonts/roboto-mono@0.4.2': {}
 
   '@expo-google-fonts/source-serif-4@0.4.2': {}
 
@@ -5728,9 +5722,7 @@ snapshots:
 
   '@fontsource-variable/source-serif-4@5.3.1': {}
 
-  '@fontsource/roboto-mono@5.3.1': {}
-
-  '@fontsource/roboto@5.3.1': {}
+  '@fontsource/mulish@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

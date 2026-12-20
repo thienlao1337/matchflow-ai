@@ -11,7 +11,7 @@ export const AnalysisCard = memo(function AnalysisCard({ item }: { item: Analysi
   return (
     <View
       className="flex-1 justify-between rounded-3xl bg-sheet p-6"
-      style={{ shadowColor: "#191c20", shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 3 }}
+      style={{ shadowColor: "#1c1e23", shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 3 }}
     >
       <View className="gap-3">
         <View className="flex-row items-start justify-between">

@@ -59,7 +59,7 @@ export default function AnalysisScreen() {
       </Section>
       {coverLetter ? (
         <Link href={{ pathname: "/analysis/[id]/letter", params: { id } }} asChild>
-          <Pressable className="items-center rounded-full bg-action p-4">
+          <Pressable className="items-center rounded-[14px] bg-action p-4">
             <Text className="font-display text-[17px] text-action-ink">{t.previewLetter}</Text>
           </Pressable>
         </Link>

@@ -15,7 +15,7 @@ export async function ModeBanner() {
         <path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
       </svg>
       <span>
-        <strong className="font-medium text-ink">{t.demo.banner}:</strong> {parts.join(", ")}. {t.demo.resets}
+        <strong className="font-bold text-ink">{t.demo.banner}:</strong> {parts.join(", ")}. {t.demo.resets}
       </span>
     </p>
   );

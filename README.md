@@ -61,7 +61,7 @@ The identity ("Bewerbungsmappe") comes from the desk of someone applying for job
 | Laufzettel collecting stamps | the routing slip passed between departments | the pipeline trace, with real per-step timings |
 | A4 sheet with fold marks | DIN 5008 | the letter preview and the PDF |
 
-Surfaces, the action colour, shapes and type are shared with my Android app [KeyVault 2FA](https://github.com/thienlao1337/keyvault-2fa) (Material 3), so the projects read as one family: **Roboto** for UI and figures, **Source Serif 4** only for documents (the posting, the letter), **Roboto Mono** only for JSON; pill buttons, segmented buttons and rounded sheets. The desk marks above and the RAL signal colours stay; dark mode ("Nachtschicht") is the same desk under a lamp. The only orchestrated motion is the verdict stamp landing on the analysis page; everything else moves only in response to the user, and reduced-motion turns it off.
+The look is shared with my expense app [TripLedger](https://github.com/thienlao1337/tripledger), so the projects read as one family: **Mulish** for UI and figures, **Source Serif 4** only for documents (the posting, the letter), a system monospace only for JSON; compact graphite buttons, soft sheets without borders and a dusk gradient behind the header, under the folder. The desk marks above and the RAL signal colours stay; dark mode ("Nachtschicht") is the same desk under a lamp. The only orchestrated motion is the verdict stamp landing on the analysis page; everything else moves only in response to the user, and reduced-motion turns it off.
 
 ## Stack
 

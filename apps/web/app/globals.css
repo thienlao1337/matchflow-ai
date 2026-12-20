@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 /*
- * MatchFlow identity "Bewerbungsmappe".
- * Surfaces, the action colour, shapes and type follow the KeyVault 2FA Android app
- * (Material 3, primary #2B5EA7), so the projects read as one family. The desk marks stay
- * and each one means something:
- * Textmarker = you have it, Rotstift = missing / warning, blue = you can act here.
+ * MatchFlow identity "Bewerbungsmappe", in the look shared with TripLedger ("dusk ledger"):
+ * soft panels, compact graphite controls, Mulish, a periwinkle accent and a dusk sky behind
+ * the header, under the folder sheet. The desk marks stay and each one means something:
+ * Textmarker = you have it, Rotstift = missing / warning, periwinkle = you can act here.
  * Mirrored in apps/mobile/global.css.
  */
 :root {
-  --page: #eceef5; /* the desk */
-  --sheet: #f9f9ff; /* the folder sheet (M3 surface) */
-  --sheet-2: #eff0f7; /* form fields, trays (surface container) */
-  --rule: #c4c6cf; /* outline variant */
-  --ink: #191c20; /* on surface */
-  --pencil: #44474e; /* on surface variant */
-  --action: #2b5ea7; /* primary */
+  --page: #e6e9f0; /* the desk */
+  --sheet: #f8f9fb; /* the folder sheet */
+  --sheet-2: #eceef4; /* form fields, trays */
+  --rule: #d8dce5;
+  --ink: #1c1e23;
+  --pencil: #5d6371;
+  --action: #4f5ea6; /* periwinkle from the dusk skies: links, focus, "act here" */
   --action-ink: #ffffff;
-  --action-soft: #d7e3ff; /* primary container */
+  --action-soft: #dce1f5;
+  --control: #25272c; /* graphite buttons */
+  --control-pressed: #3a3c43;
+  --control-ink: #ffffff;
+  --selected: #25272c; /* the chosen segment */
+  --selected-ink: #ffffff;
   --marker: #ffe14d; /* Textmarker */
-  --marker-ink: #191c20;
+  --marker-ink: #1c1e23;
   --pen: #c8102e; /* Rotstift */
   --pen-soft: #fbe3e6;
   --good: #00835b; /* RAL 6024 Verkehrsgrün */
@@ -28,55 +32,69 @@
   --warn-soft: #fbe8d8;
   --bad: #c1121c; /* RAL 3020 Verkehrsrot */
   --bad-soft: #f9e1e2;
-  --shadow: 0 1px 0 rgba(31, 42, 68, 0.06), 0 8px 24px -12px rgba(31, 42, 68, 0.18);
+  --shadow: 0 1px 0 rgba(28, 30, 35, 0.05), 0 10px 28px -14px rgba(28, 30, 35, 0.22);
+  --sky: radial-gradient(circle at 82% 16%, rgba(255, 236, 214, 0.55) 0%, rgba(255, 236, 214, 0) 42%),
+    linear-gradient(180deg, rgba(40, 30, 86, 0.2) 0%, rgba(40, 30, 86, 0.6) 100%),
+    linear-gradient(160deg, #56649f 0%, #8c84b6 55%, #d6a3b2 100%);
+  --glass: rgba(24, 25, 29, 0.55);
   color-scheme: light;
 }
 
 /* Nachtschicht: the same desk under a lamp. */
 :root[data-theme="dark"] {
-  --page: #0b0e12;
-  --sheet: #101418;
-  --sheet-2: #1d2024;
-  --rule: #44474e;
-  --ink: #e1e2e8;
-  --pencil: #c4c6cf;
-  --action: #acc7ff;
-  --action-ink: #002f65;
-  --action-soft: #0f2d52;
+  --page: #1e1f23;
+  --sheet: #28292e;
+  --sheet-2: #33353b;
+  --rule: #393b42;
+  --ink: #f3f3f6;
+  --pencil: #a9acb6;
+  --action: #aab6ec;
+  --action-ink: #1e1f23;
+  --action-soft: #343a57;
+  --control: #3a3c43;
+  --control-pressed: #46484f;
+  --control-ink: #ffffff;
+  --selected: #f3f3f6;
+  --selected-ink: #1e1f23;
   --marker: #e8c93a;
   --marker-ink: #14171d;
-  --pen: #ff6b7d;
-  --pen-soft: #3a1d24;
-  --good: #3fcf96;
-  --good-soft: #15322a;
-  --warn: #ffa057;
-  --warn-soft: #3a2817;
-  --bad: #ff6b6b;
-  --bad-soft: #3b1b1d;
+  --pen: #ff7a8a;
+  --pen-soft: #4a2a2e;
+  --good: #7fd9b0;
+  --good-soft: #233a31;
+  --warn: #ffb86b;
+  --warn-soft: #3f3024;
+  --bad: #ff8e8e;
+  --bad-soft: #4a2a2e;
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #0b0e12;
-    --sheet: #101418;
-    --sheet-2: #1d2024;
-    --rule: #44474e;
-    --ink: #e1e2e8;
-    --pencil: #c4c6cf;
-    --action: #acc7ff;
-    --action-ink: #002f65;
-    --action-soft: #0f2d52;
+    --page: #1e1f23;
+    --sheet: #28292e;
+    --sheet-2: #33353b;
+    --rule: #393b42;
+    --ink: #f3f3f6;
+    --pencil: #a9acb6;
+    --action: #aab6ec;
+    --action-ink: #1e1f23;
+    --action-soft: #343a57;
+    --control: #3a3c43;
+    --control-pressed: #46484f;
+    --control-ink: #ffffff;
+    --selected: #f3f3f6;
+    --selected-ink: #1e1f23;
     --marker: #e8c93a;
     --marker-ink: #14171d;
-    --pen: #ff6b7d;
-    --pen-soft: #3a1d24;
-    --good: #3fcf96;
-    --good-soft: #15322a;
-    --warn: #ffa057;
-    --warn-soft: #3a2817;
-    --bad: #ff6b6b;
-    --bad-soft: #3b1b1d;
+    --pen: #ff7a8a;
+    --pen-soft: #4a2a2e;
+    --good: #7fd9b0;
+    --good-soft: #233a31;
+    --warn: #ffb86b;
+    --warn-soft: #3f3024;
+    --bad: #ff8e8e;
+    --bad-soft: #4a2a2e;
     --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
@@ -104,6 +122,11 @@
   --color-action: var(--action);
   --color-action-ink: var(--action-ink);
   --color-action-soft: var(--action-soft);
+  --color-control: var(--control);
+  --color-control-pressed: var(--control-pressed);
+  --color-control-ink: var(--control-ink);
+  --color-selected: var(--selected);
+  --color-selected-ink: var(--selected-ink);
   --color-marker: var(--marker);
   --color-marker-ink: var(--marker-ink);
   --color-pen: var(--pen);
@@ -114,16 +137,22 @@
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
-  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Mulish", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mulish", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
-  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
   --shadow-sheet: var(--shadow);
 }
 
 body {
   background: var(--page);
   color: var(--ink);
+}
+
+/* TripLedger's dusk: header band behind the folder, white text on top of it. */
+.bg-sky {
+  background-color: #7a7fb0;
+  background-image: var(--sky);
 }
 
 /* Numbers that change in place keep their width. */

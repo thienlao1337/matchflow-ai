@@ -14,8 +14,7 @@
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.1",
-    "@fontsource/roboto": "^5.3.1",
-    "@fontsource/roboto-mono": "^5.3.1",
+    "@fontsource/mulish": "^5.3.1",
     "@matchflow/ai": "workspace:*",
     "@matchflow/db": "workspace:*",
     "@matchflow/shared": "workspace:*",

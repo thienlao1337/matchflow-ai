@@ -1,9 +1,8 @@
-import "@fontsource/roboto/latin-400.css";
-import "@fontsource/roboto/latin-500.css";
-import "@fontsource/roboto/latin-700.css";
+import "@fontsource/mulish/latin-400.css";
+import "@fontsource/mulish/latin-600.css";
+import "@fontsource/mulish/latin-700.css";
+import "@fontsource/mulish/latin-800.css";
 import "@fontsource-variable/source-serif-4/index.css";
-import "@fontsource/roboto-mono/latin-400.css";
-import "@fontsource/roboto-mono/latin-500.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";

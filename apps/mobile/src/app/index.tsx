@@ -48,7 +48,7 @@ export default function FeedScreen() {
           <SourcePill source={state.value.source} />
         </View>
         <Link href="/shortlist" asChild>
-          <Pressable accessibilityLabel={t.status.shortlisted} className="rounded-full border border-rule bg-sheet px-4 py-2">
+          <Pressable accessibilityLabel={t.status.shortlisted} className="rounded-[10px] bg-sheet px-4 py-2">
             <Text className="font-sans text-ink">★ {shortlisted}</Text>
           </Pressable>
         </Link>
@@ -63,7 +63,7 @@ export default function FeedScreen() {
           {skipped.length > 0 ? (
             <Pressable
               onPress={() => skipped.forEach((i) => void move(i.vacancyId, "skipped", "to_review"))}
-              className="rounded-full bg-action px-6 py-3"
+              className="rounded-[10px] bg-action px-5 py-3"
             >
               <Text className="font-display text-[17px] text-action-ink">{t.reviewSkipped}</Text>
             </Pressable>
