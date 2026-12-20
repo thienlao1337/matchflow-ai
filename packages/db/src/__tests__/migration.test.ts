@@ -10,7 +10,8 @@ describe("SQL migrations", () => {
   const pg = new PGlite();
   afterAll(() => pg.close());
 
-  it("apply cleanly on a fresh Postgres and enforce constraints", async () => {
+  // PGlite boots Postgres in WASM; on a cold CI runner that alone can take several seconds.
+  it("apply cleanly on a fresh Postgres and enforce constraints", { timeout: 30_000 }, async () => {
     for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort()) {
       const sql = readFileSync(join(migrationsDir, file), "utf8");
       for (const stmt of sql.split("--> statement-breakpoint")) await pg.exec(stmt);
