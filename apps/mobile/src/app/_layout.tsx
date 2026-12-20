@@ -1,6 +1,6 @@
 import "../../global.css";
-import { Barlow_400Regular, Barlow_500Medium } from "@expo-google-fonts/barlow";
-import { BarlowSemiCondensed_600SemiBold, BarlowSemiCondensed_700Bold } from "@expo-google-fonts/barlow-semi-condensed";
+import { Roboto_400Regular, Roboto_500Medium, Roboto_700Bold } from "@expo-google-fonts/roboto";
+import { RobotoMono_400Regular } from "@expo-google-fonts/roboto-mono";
 import { SourceSerif4_400Regular, SourceSerif4_600SemiBold } from "@expo-google-fonts/source-serif-4";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -16,8 +16,9 @@ import { StatusesProvider } from "@/lib/statuses";
 // Keep the splash screen up until the identity fonts are ready (no flash of system font).
 void SplashScreen.preventAutoHideAsync();
 
-const PAGE = "#e9eae4";
-const INK = "#1f2a44";
+// Same surfaces as the KeyVault 2FA app (Material 3).
+const PAGE = "#f9f9ff";
+const INK = "#191c20";
 
 function Screens() {
   const { t } = useI18n();
@@ -26,7 +27,7 @@ function Screens() {
       screenOptions={{
         headerShadowVisible: false,
         headerStyle: { backgroundColor: PAGE },
-        headerTitleStyle: { fontFamily: "BarlowSemiCondensed_600SemiBold", fontSize: 20 },
+        headerTitleStyle: { fontFamily: "Roboto_400Regular", fontSize: 22 },
         headerTintColor: INK,
         contentStyle: { backgroundColor: PAGE },
         headerRight: () => <LocaleToggle />,
@@ -42,10 +43,10 @@ function Screens() {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    Barlow_400Regular,
-    Barlow_500Medium,
-    BarlowSemiCondensed_600SemiBold,
-    BarlowSemiCondensed_700Bold,
+    Roboto_400Regular,
+    Roboto_500Medium,
+    Roboto_700Bold,
+    RobotoMono_400Regular,
     SourceSerif4_400Regular,
     SourceSerif4_600SemiBold,
   });

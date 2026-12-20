@@ -12,7 +12,7 @@ import { useResource } from "@/lib/use-resource";
 
 function Section({ index, children }: { index: number; children: React.ReactNode }) {
   return (
-    <Animated.View entering={FadeInDown.delay(index * 80)} className="gap-3 rounded-md border border-rule bg-sheet p-5">
+    <Animated.View entering={FadeInDown.delay(index * 80)} className="gap-3 rounded-2xl bg-sheet p-5">
       {children}
     </Animated.View>
   );
@@ -59,7 +59,7 @@ export default function AnalysisScreen() {
       </Section>
       {coverLetter ? (
         <Link href={{ pathname: "/analysis/[id]/letter", params: { id } }} asChild>
-          <Pressable className="items-center rounded bg-action p-4">
+          <Pressable className="items-center rounded-full bg-action p-4">
             <Text className="font-display text-[17px] text-action-ink">{t.previewLetter}</Text>
           </Pressable>
         </Link>

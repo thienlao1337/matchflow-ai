@@ -54,14 +54,14 @@ The identity ("Bewerbungsmappe") comes from the desk of someone applying for job
 |---|---|---|
 | Textmarker yellow | marking up a printed job ad | a skill you have |
 | Red pen, wavy underline | a teacher's correction | a missing must-have, a red flag |
-| Königsblau | the school fountain pen | something you can act on (only buttons and links) |
+| Blue (`#2B5EA7`) | the fountain-pen blue of a Bewerbungsmappe | something you can act on (only buttons and links) |
 | Rubber stamps in RAL signal colours | office approvals | the verdict: Bewerben / Prüfen / Überspringen |
 | Register tabs, one sheet of paper | the Bewerbungsmappe | navigation; sections are divided by rules, not boxed cards |
 | Personalbogen with ☒ boxes | HR forms | the what-if simulator |
 | Laufzettel collecting stamps | the routing slip passed between departments | the pipeline trace, with real per-step timings |
 | A4 sheet with fold marks | DIN 5008 | the letter preview and the PDF |
 
-Type: **Barlow / Barlow Semi Condensed** (a road-sign grotesk in the spirit of DIN 1451) for UI and figures, **Source Serif 4** only for documents (the posting, the letter), **IBM Plex Mono** only for JSON. Colours are recycled-paper grey, blue-black ink and RAL signal colours; dark mode ("Nachtschicht") is the same desk under a lamp. The only orchestrated motion is the verdict stamp landing on the analysis page; everything else moves only in response to the user, and reduced-motion turns it off.
+Surfaces, the action colour, shapes and type are shared with my Android app [KeyVault 2FA](https://github.com/thienlao1337/keyvault-2fa) (Material 3), so the projects read as one family: **Roboto** for UI and figures, **Source Serif 4** only for documents (the posting, the letter), **Roboto Mono** only for JSON; pill buttons, segmented buttons and rounded sheets. The desk marks above and the RAL signal colours stay; dark mode ("Nachtschicht") is the same desk under a lamp. The only orchestrated motion is the verdict stamp landing on the analysis page; everything else moves only in response to the user, and reduced-motion turns it off.
 
 ## Stack
 
@@ -220,7 +220,7 @@ Caught before commit, by tests or by looking at the running app:
 - On Gemini's free tier Google may use prompts to improve its products, and requests are rate-limited. Use a paid key for real personal data.
 - The rate limiter is in-memory (per server instance). Production would use Redis or an edge limiter.
 - No accounts: each browser gets its own workspace (an httpOnly cookie with a random id, set in `apps/web/proxy.ts`), seeded from the read-only demo profile. Another device or cleared cookies means a fresh workspace.
-- Mobile ships a light theme only; NativeWind v5 is a release candidate. The mobile app uses the system font; the web uses IBM Plex.
+- Mobile ships a light theme only; NativeWind v5 is a release candidate.
 - The what-if simulator is a client-side preview and is never saved. The du letter is written on demand and not stored.
 - PDF export goes through the browser's print dialog ("Save as PDF"), not a server-side renderer.
 - Vacancy text is user input inside the prompt. Prompt injection can at worst distort the extracted facts: output is schema-validated and the score is computed in code.

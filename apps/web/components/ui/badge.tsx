@@ -12,7 +12,7 @@ const TONES: Record<Tone | "neutral", string> = {
 /** Plain facts (work mode, status). Verdicts use <Stamp>. */
 export function Badge({ tone = "neutral", children }: { tone?: Tone | "neutral"; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center rounded-sm px-2 py-0.5 text-[13px] font-medium", TONES[tone])}>
+    <span className={cn("inline-flex items-center rounded-lg px-2 py-0.5 text-[13px] font-medium", TONES[tone])}>
       {children}
     </span>
   );

@@ -34,7 +34,7 @@ export function AnalysesTable({ rows, statuses }: { rows: ScoredAnalysis[]; stat
               return (
                 <tr key={stored.vacancyId} className={status === "skipped" ? "text-pencil" : undefined}>
                   <td className="pl-0 pr-3 py-3">
-                    <Link href={`/analyses/${stored.vacancyId}`} className="font-display text-[17px] font-semibold leading-snug hover:text-action hover:underline">
+                    <Link href={`/analyses/${stored.vacancyId}`} className="font-display text-[17px] font-medium leading-snug hover:text-action hover:underline">
                       {stored.requirements.title}
                     </Link>
                     <div className="text-[13px] text-pencil">

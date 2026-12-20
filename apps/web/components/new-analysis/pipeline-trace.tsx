@@ -28,15 +28,15 @@ export function PipelineTrace({
 }) {
   const { t } = useI18n();
   return (
-    <section aria-label={t.trace.title} aria-live="polite" className="rounded-md border border-rule bg-sheet-2 p-5">
-      <h2 className="mb-3 font-display text-[20px] font-semibold">{t.trace.title}</h2>
+    <section aria-label={t.trace.title} aria-live="polite" className="rounded-2xl bg-sheet-2 p-5">
+      <h2 className="mb-3 font-display text-[20px] font-medium">{t.trace.title}</h2>
       <ol className="divide-y divide-dashed divide-rule border-y border-rule">
         {PIPELINE_STEPS.map((step, i) => {
           const s = states[step];
           const label = step === "extract" && offline ? t.trace.offlineExtract : t.trace.steps[step];
           return (
             <li key={step} className="grid min-h-16 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
-              <span className="font-display text-[20px] font-semibold text-pencil">{i + 1}</span>
+              <span className="font-display text-[20px] font-medium text-pencil">{i + 1}</span>
               <span className={cn("leading-tight", s.kind === "waiting" ? "text-pencil" : "font-medium")}>
                 {label}
                 {s.kind === "running" ? (
@@ -63,7 +63,7 @@ export function PipelineTrace({
           );
         })}
       </ol>
-      {totalMs !== null ? <p className="tabular mt-3 font-display text-[16px] font-semibold">{t.trace.total(totalMs)}</p> : null}
+      {totalMs !== null ? <p className="tabular mt-3 font-display text-[16px] font-medium">{t.trace.total(totalMs)}</p> : null}
     </section>
   );
 }

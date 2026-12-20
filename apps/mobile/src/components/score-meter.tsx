@@ -35,7 +35,7 @@ export function ScoreMeter({ score }: { score: number }) {
               borderTopWidth: 7,
               borderLeftColor: "transparent",
               borderRightColor: "transparent",
-              borderTopColor: "#1f2a44",
+              borderTopColor: "#191c20",
             }}
           />
         </Animated.View>

@@ -70,12 +70,12 @@ export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial:
           </div>
         }
       />
-      <div className="rounded-sm bg-[#e4e5df] p-3 sm:p-8 dark:bg-[#101318]">
+      <div className="rounded-2xl bg-[#e1e2e8] p-3 sm:p-8 dark:bg-[#0b0e12]">
         <article
           aria-busy={loading}
           lang="de"
           className={cn(
-            "relative mx-auto max-w-[680px] bg-[#fdfdfb] px-6 py-10 text-[#1f2a44] shadow-sheet transition-opacity sm:px-14 sm:py-14",
+            "relative mx-auto max-w-[680px] bg-[#fdfdfb] px-6 py-10 text-[#191c20] shadow-sheet transition-opacity sm:px-14 sm:py-14",
             loading && "opacity-40",
           )}
         >
@@ -84,7 +84,7 @@ export function LetterCard({ vacancyId, initial }: { vacancyId: string; initial:
           <span aria-hidden className="absolute left-0 top-[68%] h-px w-3 bg-[#9aa0ab]" />
           {letter ? (
             <div className="font-serif text-[16px] leading-[1.7]">
-              <p className="mb-6 font-semibold">{letter.subject}</p>
+              <p className="mb-6 font-medium">{letter.subject}</p>
               <p className="whitespace-pre-line">{letter.body}</p>
             </div>
           ) : null}

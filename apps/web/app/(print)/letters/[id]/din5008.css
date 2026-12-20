@@ -10,7 +10,7 @@
   min-height: 297mm;
   margin: 0 auto;
   background: #fff;
-  color: #1f2a44;
+  color: #191c20;
   font-family: "Source Serif 4 Variable", Georgia, serif;
   font-size: 11pt;
   line-height: 1.5;
@@ -26,16 +26,16 @@
   text-align: right;
 }
 .din-letterhead {
-  font-family: "Barlow", Arial, sans-serif;
+  font-family: "Roboto", Arial, sans-serif;
   font-size: 9.5pt;
-  color: #5e6472;
+  color: #44474e;
 }
 .din-letterhead strong {
   display: block;
-  font-family: "Barlow Semi Condensed", Arial, sans-serif;
+  font-family: "Roboto", Arial, sans-serif;
   font-size: 17pt;
-  font-weight: 600;
-  color: #1f2a44;
+  font-weight: 500;
+  color: #191c20;
 }
 
 /* Address field: 85 × 45 mm at 25/45 mm. First 17.7 mm: return-address zone. */
@@ -97,7 +97,7 @@
 
 @media screen {
   body {
-    background: #e9eae4;
+    background: #eceef5;
   }
   .din-sheet {
     margin: 24px auto 48px;

@@ -3,14 +3,14 @@ import { HIGH_MATCH_THRESHOLD, LOW_MATCH_THRESHOLD } from "@matchflow/shared";
 const TICKS = Array.from({ length: 11 }, (_, i) => i * 10);
 
 /**
- * The score as a big condensed numeral on a ruler. Zones show where the verdict
+ * The score as a big numeral on a ruler. Zones show where the verdict
  * changes (50 / 80), so the distance to the next threshold is visible.
  */
 export function ScoreFigure({ score, label }: { score: number; label: string }) {
   return (
     <figure className="w-full max-w-[280px]">
       <div className="flex items-baseline gap-2">
-        <span className="tabular font-display text-[96px] font-semibold leading-[0.85] tracking-tight">{score}</span>
+        <span className="tabular font-display text-[80px] font-normal leading-[0.85] tracking-tight">{score}</span>
         <figcaption className="font-display text-[20px] text-pencil">/ 100 {label}</figcaption>
       </div>
       <svg viewBox="0 0 280 34" className="mt-3 w-full overflow-visible" role="img" aria-label={`${score} / 100`}>

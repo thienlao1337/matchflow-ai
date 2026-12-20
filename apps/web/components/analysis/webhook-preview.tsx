@@ -49,7 +49,7 @@ export function WebhookPreview({ stored }: { stored: StoredAnalysis }) {
       />
       <p className="mb-3 text-[15px] text-pencil">{t.webhook.hint}</p>
       <div className="mb-2 flex items-center gap-2 text-[13px] text-pencil">
-        <span className="rounded bg-sheet-2 px-1.5 py-0.5 font-mono text-ink">POST</span>
+        <span className="rounded-md bg-sheet-2 px-1.5 py-0.5 font-mono text-ink">POST</span>
         <span className="font-mono">MATCH_WEBHOOK_URL</span>
       </div>
       <JsonBlock value={preview} label={t.webhook.title} />

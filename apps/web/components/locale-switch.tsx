@@ -24,7 +24,7 @@ export function LocaleSwitch() {
               startTransition(() => router.refresh());
             }}
             className={cn(
-              "rounded px-1.5 py-0.5 font-semibold uppercase",
+              "rounded px-1.5 py-0.5 font-medium uppercase",
               l === locale ? "text-ink underline decoration-2 underline-offset-4" : "text-pencil hover:text-ink",
             )}
           >

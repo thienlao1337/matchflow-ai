@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <ToastProvider>
         <div className="mx-auto max-w-6xl px-3 pb-10 sm:px-6">
           <AppHeader theme={theme} />
-          <main className="relative rounded-b-md rounded-tr-md border border-rule bg-sheet shadow-sheet">
+          <main className="relative rounded-b-3xl rounded-tr-3xl border border-rule bg-sheet shadow-sheet">
             <ModeBanner />
             <div className="px-4 py-6 sm:px-8 sm:py-8">{children}</div>
           </main>

@@ -3,17 +3,18 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
-/* Identity "Bewerbungsmappe" — same tokens as apps/web/app/globals.css (light theme). */
+/* Identity "Bewerbungsmappe" — same tokens as apps/web/app/globals.css (light theme),
+   surfaces and action colour from the KeyVault 2FA app (Material 3). */
 @theme {
-  --color-page: #e9eae4;
-  --color-sheet: #fbfbf8;
-  --color-sheet-2: #f2f3ee;
-  --color-rule: #d6d8cf;
-  --color-ink: #1f2a44;
-  --color-pencil: #5e6472;
-  --color-action: #2340b8;
+  --color-page: #f9f9ff;
+  --color-sheet: #f3f3fa;
+  --color-sheet-2: #e7e8ee;
+  --color-rule: #c4c6cf;
+  --color-ink: #191c20;
+  --color-pencil: #44474e;
+  --color-action: #2b5ea7;
   --color-action-ink: #ffffff;
-  --color-action-soft: #e4e8fb;
+  --color-action-soft: #d7e3ff;
   --color-marker: #ffe14d;
   --color-pen: #c8102e;
   --color-pen-soft: #fbe3e6;
@@ -25,10 +26,11 @@
   --color-bad-soft: #f9e1e2;
 
   /* Loaded with useFonts in src/app/_layout.tsx; one family per weight on native. */
-  --font-sans: "Barlow_400Regular";
-  --font-sans-medium: "Barlow_500Medium";
-  --font-display: "BarlowSemiCondensed_600SemiBold";
-  --font-display-bold: "BarlowSemiCondensed_700Bold";
+  --font-sans: "Roboto_400Regular";
+  --font-sans-medium: "Roboto_500Medium";
+  --font-display: "Roboto_500Medium";
+  --font-display-bold: "Roboto_700Bold";
+  --font-mono: "RobotoMono_400Regular";
   --font-serif: "SourceSerif4_400Regular";
   --font-serif-semibold: "SourceSerif4_600SemiBold";
 }

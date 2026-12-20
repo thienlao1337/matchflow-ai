@@ -32,9 +32,9 @@ export default function LetterScreen() {
         <SourcePill source={state.value.source} />
         {state.value.source === "demo" && style === "du" ? <Text className="font-sans text-sm text-pencil">{t.offlineStyle}</Text> : null}
         <Text className="font-sans text-sm text-pencil">{t.subject}</Text>
-        <Text className="font-serif-semibold text-lg text-[#1f2a44]">{state.value.data.subject}</Text>
-        <View className="rounded-sm border border-rule bg-[#fdfdfb] px-6 py-7">
-          <Text className="font-serif text-base leading-7 text-[#1f2a44]">{state.value.data.body}</Text>
+        <Text className="font-serif-semibold text-lg text-[#191c20]">{state.value.data.subject}</Text>
+        <View className="rounded-xl border border-rule bg-[#fdfdfb] px-6 py-7">
+          <Text className="font-serif text-base leading-7 text-[#191c20]">{state.value.data.body}</Text>
         </View>
       </ScrollView>
     );
@@ -49,7 +49,7 @@ export default function LetterScreen() {
 
   return (
     <View className="flex-1 bg-page">
-      <View className="mt-3 flex-row gap-1 self-center rounded border border-rule p-0.5" accessibilityRole="tablist">
+      <View className="mt-3 flex-row self-center overflow-hidden rounded-full border border-pencil/50" accessibilityRole="tablist">
         {styles.map((s) => (
           <Pressable
             key={s.value}
@@ -59,15 +59,15 @@ export default function LetterScreen() {
               setStyle(s.value);
               setCopied(false);
             }}
-            className={`rounded-[3px] px-4 py-2 ${s.value === style ? "bg-ink" : ""}`}
+            className={`px-4 py-2 ${s.value === style ? "bg-action-soft" : ""}`}
           >
-            <Text className={`font-display text-[15px] ${s.value === style ? "text-sheet" : "text-pencil"}`}>{s.label}</Text>
+            <Text className={`font-display text-[15px] ${s.value === style ? "text-ink" : "text-pencil"}`}>{s.label}</Text>
           </Pressable>
         ))}
       </View>
       {body}
       <View className="absolute inset-x-0 bottom-0 border-t border-rule bg-sheet p-4">
-        <Pressable onPress={copy} disabled={state.status !== "ready"} className="items-center rounded bg-action p-4">
+        <Pressable onPress={copy} disabled={state.status !== "ready"} className="items-center rounded-full bg-action p-4">
           <Text className="font-display text-[17px] text-action-ink">{copied ? `${t.copied} ✓` : t.copy}</Text>
         </Pressable>
       </View>

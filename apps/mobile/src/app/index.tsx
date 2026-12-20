@@ -63,7 +63,7 @@ export default function FeedScreen() {
           {skipped.length > 0 ? (
             <Pressable
               onPress={() => skipped.forEach((i) => void move(i.vacancyId, "skipped", "to_review"))}
-              className="rounded bg-action px-5 py-3"
+              className="rounded-full bg-action px-6 py-3"
             >
               <Text className="font-display text-[17px] text-action-ink">{t.reviewSkipped}</Text>
             </Pressable>

@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto max-w-sm rounded-sm border border-rule border-l-4 bg-sheet px-4 py-3 text-[15px] shadow-sheet",
+              "pointer-events-auto max-w-sm rounded-xl border border-rule border-l-4 bg-sheet px-4 py-3 text-[15px] shadow-sheet",
               "animate-[toast-in_180ms_ease-out]",
               TONE[t.tone],
             )}

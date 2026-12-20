@@ -12,7 +12,7 @@ function Metric({ label, value, hint, wordy = false }: { label: string; value: R
   return (
     <div className="min-w-0 bg-sheet py-3 pr-4 sm:pl-5 sm:first:pl-0">
       <dt className="text-[13px] text-pencil">{label}</dt>
-      <dd className={cn("font-display font-semibold leading-none tracking-tight", size)}>{value}</dd>
+      <dd className={cn("font-display font-medium leading-none tracking-tight", size)}>{value}</dd>
       <dd className="mt-1 text-[13px] text-pencil">{hint}</dd>
     </div>
   );

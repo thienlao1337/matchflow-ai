@@ -74,7 +74,7 @@ export function RequirementsView({ stored }: { stored: StoredAnalysis }) {
             </p>
           </div>
           <div className="border-l-2 border-pen/40 pl-4">
-            <h3 className="mb-2 font-display text-[16px] font-semibold text-pen">{t.extracted.notes}</h3>
+            <h3 className="mb-2 font-display text-[16px] font-medium text-pen">{t.extracted.notes}</h3>
             {analysis.redFlags.length ? (
               <ul className="space-y-2 font-serif text-[16px] italic text-pen">
                 {analysis.redFlags.map((f) => (
@@ -102,7 +102,7 @@ export function RequirementsView({ stored }: { stored: StoredAnalysis }) {
           <JsonBlock value={req} label={t.extracted.raw} />
           <button
             type="button"
-            className="font-display font-semibold text-action hover:underline"
+            className="font-display font-medium text-action hover:underline"
             onClick={async () => {
               await navigator.clipboard.writeText(JSON.stringify(req, null, 2));
               toast(t.extracted.copied);
@@ -150,7 +150,7 @@ export function RequirementsView({ stored }: { stored: StoredAnalysis }) {
 function Item({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="mb-2 flex items-baseline justify-between border-b border-rule pb-1 font-display text-[16px] font-semibold">
+      <dt className="mb-2 flex items-baseline justify-between border-b border-rule pb-1 font-display text-[16px] font-medium">
         {title}
         {hint ? <span className="tabular font-normal text-pencil">{hint}</span> : null}
       </dt>

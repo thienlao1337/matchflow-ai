@@ -11,7 +11,7 @@ import { useResource } from "@/lib/use-resource";
 function Row({ item }: { item: AnalysisListItem }) {
   return (
     <Link href={{ pathname: "/analysis/[id]", params: { id: item.vacancyId } }} asChild>
-      <Pressable className="flex-row items-center gap-4 rounded-md border border-rule bg-sheet p-4">
+      <Pressable className="flex-row items-center gap-4 rounded-2xl bg-sheet p-4">
         <ScoreBadge score={item.matchScore} />
         <View className="flex-1">
           <Text className="font-sans text-ink">{item.title}</Text>

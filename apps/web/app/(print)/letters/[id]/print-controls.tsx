@@ -22,7 +22,7 @@ export function PrintButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="rounded bg-[#2340b8] px-4 py-2 font-display text-[16px] font-semibold text-white hover:brightness-110"
+      className="rounded-full bg-[#2b5ea7] px-6 py-2 font-display text-[15px] font-medium text-white hover:brightness-110"
     >
       {label}
     </button>

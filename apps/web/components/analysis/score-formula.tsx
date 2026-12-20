@@ -21,7 +21,7 @@ export function ScoreFormula({ profile, requirements }: { profile: CandidateProf
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 font-display text-[16px] font-semibold text-action hover:underline"
+        className="flex items-center gap-2 font-display text-[16px] font-medium text-action hover:underline"
       >
         <svg viewBox="0 0 12 12" className={cn("size-3 transition-transform", open && "rotate-90")} aria-hidden>
           <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -63,10 +63,10 @@ export function ScoreFormula({ profile, requirements }: { profile: CandidateProf
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-ink">
-                <th scope="row" colSpan={2} className="py-2 text-left font-semibold">
+                <th scope="row" colSpan={2} className="py-2 text-left font-medium">
                   {t.formula.total}
                 </th>
-                <td className="tabular py-2 text-right font-semibold">
+                <td className="tabular py-2 text-right font-medium">
                   {b.total}
                   <span className="font-normal text-pencil"> / 100</span>
                 </td>

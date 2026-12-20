@@ -36,11 +36,11 @@ export function CandidateSimulator({ profile, suggestions, sim, dispatch }: Prop
           editing ? null : (
             <div className="flex gap-4">
               {active ? (
-                <button type="button" onClick={() => dispatch({ type: "reset" })} className="font-display font-semibold text-action hover:underline">
+                <button type="button" onClick={() => dispatch({ type: "reset" })} className="font-display font-medium text-action hover:underline">
                   {t.simulator.reset}
                 </button>
               ) : null}
-              <button type="button" onClick={() => setEditing(true)} className="font-display font-semibold text-action hover:underline">
+              <button type="button" onClick={() => setEditing(true)} className="font-display font-medium text-action hover:underline">
                 {t.profileEditor.edit}
               </button>
             </div>
@@ -98,16 +98,16 @@ export function CandidateSimulator({ profile, suggestions, sim, dispatch }: Prop
               maxLength={40}
               className="min-w-0 flex-1 border-0 border-b border-ink/40 bg-transparent px-0 py-1 outline-none placeholder:text-pencil focus:border-action"
             />
-            <button type="submit" className="font-display font-semibold text-action hover:underline">
+            <button type="submit" className="font-display font-medium text-action hover:underline">
               {t.simulator.add}
             </button>
           </form>
 
           <fieldset className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
-            <legend className="float-left font-display text-[16px] font-semibold">{t.simulator.german}</legend>
+            <legend className="float-left font-display text-[16px] font-medium">{t.simulator.german}</legend>
             <div className="flex gap-4">
               {GERMAN_LEVELS.map((level) => (
-                <label key={level} className="flex cursor-pointer items-center gap-1.5 font-display text-[16px] font-semibold">
+                <label key={level} className="flex cursor-pointer items-center gap-1.5 font-display text-[16px] font-medium">
                   <input
                     type="radio"
                     name="german"
@@ -140,7 +140,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-5">
-      <h3 className="mb-2 font-display text-[16px] font-semibold">{title}</h3>
+      <h3 className="mb-2 font-display text-[16px] font-medium">{title}</h3>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1">{children}</div>
     </div>
   );
@@ -155,7 +155,7 @@ function Check({ checked, added, onToggle, children }: { checked: boolean; added
       aria-checked={checked}
       onClick={onToggle}
       className={cn(
-        "flex min-w-0 items-center gap-2 rounded-sm py-0.5 text-left text-[15px] transition-colors hover:bg-sheet",
+        "flex min-w-0 items-center gap-2 rounded-md py-0.5 text-left text-[15px] transition-colors hover:bg-sheet",
         !checked && "text-pencil",
         checked && added && "text-action",
       )}

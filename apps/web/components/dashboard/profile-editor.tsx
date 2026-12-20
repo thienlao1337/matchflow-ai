@@ -95,7 +95,7 @@ export function ProfileEditor({ profile, onCancel, onSaved }: Props) {
       </div>
 
       <fieldset>
-        <legend className="mb-1 font-display text-[16px] font-semibold">{t.simulator.skills}</legend>
+        <legend className="mb-1 font-display text-[16px] font-medium">{t.simulator.skills}</legend>
         <ul className="space-y-1">
           {draft.skills.map((s) => (
             <li key={s.name} className="flex items-center gap-2 text-[15px]">
@@ -145,7 +145,7 @@ export function ProfileEditor({ profile, onCancel, onSaved }: Props) {
               setDraft((d) => withSkill(d, newSkill));
               setNewSkill("");
             }}
-            className="font-display font-semibold text-action hover:underline"
+            className="font-display font-medium text-action hover:underline"
           >
             {t.simulator.add}
           </button>

@@ -10,8 +10,8 @@ export const AnalysisCard = memo(function AnalysisCard({ item }: { item: Analysi
   const { t } = useI18n();
   return (
     <View
-      className="flex-1 justify-between rounded-md border border-rule bg-sheet p-6"
-      style={{ shadowColor: "#1f2a44", shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 3 }}
+      className="flex-1 justify-between rounded-3xl bg-sheet p-6"
+      style={{ shadowColor: "#191c20", shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 3 }}
     >
       <View className="gap-3">
         <View className="flex-row items-start justify-between">

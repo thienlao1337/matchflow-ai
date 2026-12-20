@@ -27,7 +27,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
       <div>
         <form onSubmit={onSubmit} className="space-y-6">
           <div>
-            <p className="mb-2 font-display text-[16px] font-semibold">{t.form.presets}</p>
+            <p className="mb-2 font-display text-[16px] font-medium">{t.form.presets}</p>
             <div className="flex flex-wrap gap-2">
               {PRESET_IDS.map((id) => (
                 <button
@@ -37,7 +37,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
                     setText(VACANCY_PRESETS[id].text);
                     setSourceUrl(VACANCY_PRESETS[id].sourceUrl);
                   }}
-                  className="rounded border border-ink/25 px-3 py-1.5 text-[15px] transition-colors hover:border-action hover:text-action"
+                  className="rounded-lg border border-pencil/50 px-3 py-1.5 text-[15px] font-medium transition-colors hover:bg-action-soft hover:text-ink"
                 >
                   {t.form.presetLabels[id]}
                 </button>
@@ -45,7 +45,7 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
             </div>
           </div>
           <label className="block">
-            <span className="font-display text-[16px] font-semibold">{t.form.text}</span>
+            <span className="font-display text-[16px] font-medium">{t.form.text}</span>
             {/* Ruled paper: pitch = line-height (28px), offset = padding-top, so text sits on the lines. */}
             <textarea
               value={text}
@@ -53,12 +53,12 @@ export function NewAnalysisForm({ profileId, offline }: { profileId: string; off
               rows={13}
               required
               placeholder={t.form.placeholder}
-              className="mt-2 w-full resize-y rounded-sm border border-rule bg-sheet bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,var(--rule)_27px,var(--rule)_28px)] bg-local bg-[position:0_8px] px-4 pt-[8px] pb-0 font-serif text-[16px] leading-[28px] outline-none focus:border-action"
+              className="mt-2 w-full resize-y rounded-xl border border-pencil/50 bg-sheet bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_27px,var(--rule)_27px,var(--rule)_28px)] bg-local bg-[position:0_8px] px-4 pt-[8px] pb-0 font-serif text-[16px] leading-[28px] outline-none focus:border-action"
             />
             <span className="tabular text-[13px] text-pencil">{t.form.count(text.length)}</span>
           </label>
           <label className="block">
-            <span className="font-display text-[16px] font-semibold">{t.form.url}</span>
+            <span className="font-display text-[16px] font-medium">{t.form.url}</span>
             <input
               type="url"
               value={sourceUrl}

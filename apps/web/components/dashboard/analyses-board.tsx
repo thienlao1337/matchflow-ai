@@ -47,9 +47,9 @@ export function AnalysesBoard({
           <section
             key={column}
             aria-labelledby={`col-${column}`}
-            className="flex min-h-44 flex-col rounded-md border border-rule bg-sheet-2 p-2 shadow-[inset_0_2px_4px_rgba(31,42,68,0.06)]"
+            className="flex min-h-44 flex-col rounded-2xl bg-sheet-2 p-2"
           >
-            <h3 id={`col-${column}`} className="flex items-baseline justify-between border-b border-rule px-1.5 pb-2 pt-1 font-display text-[16px] font-semibold">
+            <h3 id={`col-${column}`} className="flex items-baseline justify-between border-b border-rule px-1.5 pb-2 pt-1 font-display text-[16px] font-medium">
               {t.status[column]}
               <span className="tabular text-pencil">{cards.length}</span>
             </h3>
@@ -70,14 +70,14 @@ const BoardCard = memo(function BoardCard({ row, status, onMove }: { row: Scored
   const { t } = useI18n();
   const { stored, analysis, delta } = row;
   return (
-    <li className="rounded-[4px] border border-rule bg-sheet p-3 shadow-[0_1px_0_rgba(31,42,68,0.06)]">
+    <li className="rounded-xl bg-sheet p-3 shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
       <div className="flex items-start justify-between gap-2">
         <ScorePill score={analysis.matchScore} delta={delta} />
         <Stamp tone={RECOMMENDATION_TONE[analysis.recommendation]} size="sm" rotate={-4}>
           {t.verdict[analysis.recommendation]}
         </Stamp>
       </div>
-      <Link href={`/analyses/${stored.vacancyId}`} className="mt-2 block font-display text-[16px] font-semibold leading-snug hover:text-action hover:underline">
+      <Link href={`/analyses/${stored.vacancyId}`} className="mt-2 block font-display text-[16px] font-medium leading-snug hover:text-action hover:underline">
         {stored.requirements.title}
       </Link>
       <p className="text-[13px] text-pencil">{stored.requirements.company}</p>
@@ -88,7 +88,7 @@ const BoardCard = memo(function BoardCard({ row, status, onMove }: { row: Scored
             type="button"
             onClick={() => onMove(stored.vacancyId, to)}
             className={cn(
-              "rounded-[3px] px-2 py-1 font-display text-[14px] font-semibold transition-colors",
+              "rounded-full px-3 py-1 font-display text-[14px] font-medium transition-colors",
               primary ? "bg-action text-action-ink hover:brightness-110" : "text-pencil underline-offset-2 hover:text-ink hover:underline",
             )}
           >

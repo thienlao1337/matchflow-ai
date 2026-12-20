@@ -24,7 +24,7 @@ export function AppHeader({ theme }: { theme: Theme | null }) {
       <div className="flex items-center justify-between gap-3 py-4">
         <Link href="/" className="flex items-center gap-2.5">
           <Logo />
-          <span className="font-display text-[20px] font-semibold tracking-tight">MatchFlow</span>
+          <span className="font-display text-[20px] font-medium tracking-tight">MatchFlow</span>
         </Link>
         <div className="flex items-center gap-2">
           <LocaleSwitch />
@@ -38,7 +38,7 @@ export function AppHeader({ theme }: { theme: Theme | null }) {
             href={tab.href}
             aria-current={tab.active ? "page" : undefined}
             className={cn(
-              "relative rounded-t-md border px-4 font-display text-[16px] font-semibold transition-colors",
+              "relative rounded-t-2xl border px-5 font-display text-[16px] font-medium transition-colors",
               tab.active
                 ? "z-10 border-rule border-b-sheet bg-sheet py-2.5 text-ink"
                 : "border-transparent bg-sheet-2 py-2 text-pencil hover:text-ink",
@@ -56,10 +56,10 @@ export function AppHeader({ theme }: { theme: Theme | null }) {
 function Logo() {
   return (
     <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
-      <path d="M6 3h12l5 5v17H6z" className="fill-sheet stroke-ink" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M18 3v5h5" className="fill-none stroke-ink" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M6 3h12l5 5v17H6z" className="fill-action-soft stroke-action" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M18 3v5h5" className="fill-none stroke-action" strokeWidth="1.6" strokeLinejoin="round" />
       <rect x="9" y="12" width="11" height="4" rx="1" className="fill-marker" transform="rotate(-4 14 14)" />
-      <path d="M9.5 20.5h7" className="stroke-ink" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M9.5 20.5h7" className="stroke-action" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
